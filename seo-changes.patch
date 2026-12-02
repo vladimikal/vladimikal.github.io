@@ -1,0 +1,60 @@
+diff --git a/index.html b/index.html
+index 9833234..29ae7cb 100644
+--- a/index.html
++++ b/index.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<meta name="description" content="Independent Research Initiative by Vladislav Druzhka.">
++<meta name="description" content="Science and Society: an independent research initiative on the origin of life, quantum measurement and PaleoSound, by Vladislav Druzhka.">
+ <title>Science and Society — Vladislav Druzhka</title>
+ 
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+diff --git a/research.html b/research.html
+index 4bef96d..1b34ddb 100644
+--- a/research.html
++++ b/research.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<meta name="description" content="Research programme of Vladislav Druzhka: origin of life, quantum foundations and insect bioacoustics.">
++<meta name="description" content="Research programme of Vladislav Druzhka: origin of life, quantum foundations and PaleoSound (insect and fossil bioacoustics).">
+ <title>Research — DR / 03</title>
+ 
+ <style>
+diff --git a/research/origin-of-life.html b/research/origin-of-life.html
+index f6f7522..7127150 100644
+--- a/research/origin-of-life.html
++++ b/research/origin-of-life.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<meta name="description" content="Protocell Dynamics: computational model of primitive compartment populations.">
++<meta name="description" content="Protocell Dynamics: a computational model of primitive compartment populations. Preliminary, not validated by experiment.">
+ <title>Protocell Dynamics — DR / 03</title>
+ <style>
+ :root{--paper:#dbe8e2;--ink:#15201d;--muted:#69716a;--green:#0f5566;--rust:#c4621c;--line:#a3bab0;--paper2:#c9dcd3}
+diff --git a/research/paleosound.html b/research/paleosound.html
+index 0c499cc..339f49b 100644
+--- a/research/paleosound.html
++++ b/research/paleosound.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<meta name="description" content="PaleoSound: evidence-based reconstruction of possible sounds of extinct organisms. Model audio and waveforms.">
++<meta name="description" content="PaleoSound: model reconstruction of possible sounds of extinct organisms, with model audio and waveforms. Work in progress.">
+ <title>PaleoSound — DR / 03</title>
+ <style>
+ :root{--paper:#dbe8e2;--paper2:#c9dcd3;--ink:#15201d;--muted:#69716a;--green:#0f5566;--rust:#c4621c;--line:#a3bab0}
+diff --git a/googlee937fd6a62778861.html b/googlee937fd6a62778861.html
+new file mode 100644
+index 0000000..3ee50d0
+--- /dev/null
++++ b/googlee937fd6a62778861.html
+@@ -0,0 +1 @@
++google-site-verification: googlee937fd6a62778861.html
+\ No newline at end of file
