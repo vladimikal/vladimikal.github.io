@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://vladimikal.github.io/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://vladimikal.github.io/about.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://vladimikal.github.io/research.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://vladimikal.github.io/research/atlas.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vladimikal.github.io/research/program.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vladimikal.github.io/research/origin-of-life.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vladimikal.github.io/research/quantum-foundations.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vladimikal.github.io/research/paleosound.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://vladimikal.github.io/research-log.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+</urlset>
