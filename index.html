@@ -4,13 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Science and Society: an independent research initiative on the origin of life, quantum measurement and PaleoSound, by Vladislav Druzhka.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Science and Society — Vladislav Druzhka">
-<meta property="og:description" content="Science and Society: an independent research initiative on the origin of life, quantum measurement and PaleoSound, by Vladislav Druzhka.">
-<meta property="og:url" content="https://vladimikal.github.io/index.html">
-<meta property="og:image" content="https://vladimikal.github.io/og-default.png">
-<meta name="twitter:card" content="summary_large_image">
 <title>Science and Society — Vladislav Druzhka</title>
+<script>document.documentElement.classList.add('js');try{var __t=localStorage.getItem('theme');if(__t)document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,6 +106,13 @@ h2{font-size:clamp(40px,5.4vw,68px);font-weight:300;letter-spacing:-.03em;margin
 .project-art svg{width:100%;height:100%}
 .project h3{font-size:30px;font-weight:300;margin:12px 0 10px;line-height:1.1;letter-spacing:-.01em}
 .project p{font-size:16px;line-height:1.6;color:var(--muted)}
+.project{position:relative;cursor:pointer}
+.project h3 a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rust)}
+.project h3 a::after{content:"";position:absolute;inset:0}
+.project-cta{margin-top:14px}
+.project-cta a{color:var(--ink);font-weight:600;letter-spacing:.02em;text-decoration:none;border-bottom:1px solid var(--rust)}
+.project:hover .project-cta a,.project-cta a:focus{color:var(--rust)}
+
 .project .tag{
   font:500 10px var(--mono);text-transform:uppercase;
   letter-spacing:.09em;color:var(--rust)
@@ -193,6 +195,45 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
 .mark-note li{font-size:16px;line-height:1.55;color:var(--muted);padding:10px 0;border-top:1px solid var(--line)}
 .mark-note li strong{color:var(--ink)}
 .mark-close{position:absolute;right:12px;top:8px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--muted);padding:4px 8px}
+
+/* effects: reveal on scroll, header signal, theme switch */
+html.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}
+html.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){html.js .reveal{opacity:1;transform:none;transition:none}}
+header{position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+.signal{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header .logo .word{color:#dbe8e2}
+header .links a{color:#dbe8e2}
+.theme-btn{background:none;border:1px solid #dbe8e2;color:#dbe8e2;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:4px 10px;cursor:pointer;border-radius:0}
+.theme-btn:hover,.theme-btn:focus-visible{border-color:#ffc58a;color:#ffc58a;outline:none}
+:root[data-theme="dark"]{--paper:#0e1d22;--paper2:#14292f;--ink:#e3efe9;--muted:#a9bcc0;--green:#7fc1d1;--line:#3c5a60;--white:#0a161a}
+:root[data-theme="dark"] header{background:#0a3340}
+
+/* interactive mark dialog */
+.mk-mount{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:6px}
+.mk-svg{width:170px;height:170px;display:block}
+.mk-svg [data-part]{cursor:pointer;transition:opacity .3s}
+.mk-svg [data-part]:focus{outline:none}
+.mk-swatches{display:flex;gap:10px}
+.mk-swatches button{width:30px;height:30px;border:1px solid #15201d;border-radius:50%;cursor:pointer;padding:0}
+.mk-swatches button:focus-visible{outline:2px solid #e07a2e;outline-offset:2px}
+.mk-swatches button[aria-pressed="true"]{box-shadow:0 0 0 3px #faf7ee,0 0 0 4px #0f5566}
+.mk-detail{align-self:stretch;min-height:110px;font-size:16px;line-height:1.55;color:#45514b;border-top:1px solid #a3bab0;padding-top:12px}
+.mk-detail strong{color:#15201d}
+.mark-note.interactive ul{display:none}
+
+/* interactive sphere in the hero */
+.hero-art.live svg.fallback{display:none}
+.hero-art canvas{display:block;width:100%;height:auto;aspect-ratio:480/430;touch-action:none;cursor:grab}
+.hero-art canvas.over{cursor:pointer}
+.hero-art canvas.drag{cursor:grabbing}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero-art .sr-only a:focus{position:static;width:auto;height:auto;clip:auto;margin:0}
+
+/* live project figures */
+.project-art canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.project-art svg.fallback-art{display:none}
 </style>
 </head>
 
@@ -213,6 +254,7 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
     <a href="#about">About</a>
     <a href="#archive">Archive</a>
     <a href="research/atlas.html">Atlas</a>
+    <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch colour theme">Dark</button>
    </div>
   </nav>
  </div>
@@ -237,7 +279,7 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
  </div>
 
  <div class="hero-art">
-  <svg viewBox="0 0 480 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three research directions connected on a rotating sphere">
+  <svg class="fallback" viewBox="0 0 480 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three research directions connected on a rotating sphere">
    <rect width="480" height="430" fill="#d3e4dc"/>
    <g fill="none" stroke="#0f5566" stroke-width="1.2">
     <circle cx="240" cy="205" r="145"/>
@@ -304,6 +346,7 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
      of evolutionary dynamics.
     </p>
     <p><strong>Focus:</strong> minimal systems, inheritance, population behaviour.</p>
+    <p class="project-cta"><a href="research/origin-of-life.html">Open project →</a></p>
    </article>
 
    <article class="project">
@@ -318,6 +361,7 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
      and the problem of quantum measurement.
     </p>
     <p><strong>Focus:</strong> interpretation, physical theory, history of ideas.</p>
+    <p class="project-cta"><a href="research/quantum-foundations.html">Open project →</a></p>
    </article>
 
    <article class="project">
@@ -332,6 +376,7 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
      fossil anatomy and scientific literature.
     </p>
     <p><strong>Focus:</strong> fossil evidence, acoustic models, uncertainty.</p>
+    <p class="project-cta"><a href="research/paleosound.html">Open project →</a></p>
    </article>
 
   </div>
@@ -378,18 +423,15 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
   </div>
 
   <div class="support">
-   <div class="small-label">Support independent research</div>
-   <h2>Help keep research moving.</h2>
+   <div class="small-label">Support this work</div>
+   <h2>Support this work.</h2>
    <p>
-    Regular support can help sustain computational work,
-    data analysis, research materials and the preparation
-    of open scientific results. Transparent reports
-    and project updates will be published here.
+    Support is optional. All articles, models and materials on this site
+    stay free to read and use.
    </p>
    <p>
-    Donations go to computing time, data access and
-    open publication costs. Ko-fi is the current channel;
-    sponsorship tiers will be listed here when available.
+    Donations help cover cloud computing time and open-access publication fees.
+    Free ways to help: share a post, cite a preprint, or send feedback.
    </p>
    <a href="https://ko-fi.com/vladuzka" target="_blank"
       rel="noopener">Support on Ko-fi ↗</a>
@@ -408,6 +450,7 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
 <dialog id="mark-note" class="mark-note" aria-labelledby="mark-note-title">
  <button class="mark-close" type="button" aria-label="Close">×</button>
  <h2 id="mark-note-title">Why this mark</h2>
+ <div class="mk-mount"></div>
  <ul>
   <li><strong>The ring is open at the top.</strong> Knowledge is not closed: anyone can step in. That is the sign of open science.</li>
   <li><strong>The wave runs through the centre.</strong> A dialogue between science and society, with no split between “experts” and “the public”.</li>
@@ -425,6 +468,485 @@ header .logo small{color:#f4eddc;border-color:#f4eddc}
  });
  dlg.querySelector(".mark-close").addEventListener("click",function(){dlg.close?dlg.close():dlg.removeAttribute("open");});
  dlg.addEventListener("click",function(e){if(e.target===dlg){dlg.close?dlg.close():dlg.removeAttribute("open");}});
+})();
+</script>
+<script>
+(function(){
+ var root=document.documentElement;
+ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ // 1. reveal on scroll (content stays visible without JS)
+ var items=document.querySelectorAll("section.section, .project");
+ for(var i=0;i<items.length;i++){items[i].classList.add("reveal");}
+ if("IntersectionObserver" in window && !reduce){
+  var io=new IntersectionObserver(function(entries){
+   entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});
+  },{threshold:.12});
+  for(var j=0;j<items.length;j++){io.observe(items[j]);}
+ } else {
+  for(var k=0;k<items.length;k++){items[k].classList.add("in");}
+ }
+ // 2. signal lines in the header
+ var header=document.querySelector("header");
+ if(header){
+  var cv=document.createElement("canvas");
+  cv.className="signal"; cv.setAttribute("aria-hidden","true");
+  header.insertBefore(cv,header.firstChild);
+  var ctx=cv.getContext("2d"), W=0, H=0, dpr=Math.min(2,window.devicePixelRatio||1), raf=0;
+  function size(){W=header.clientWidth;H=header.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function wave(t,amp,freq,phase,color,lw){
+   ctx.beginPath();
+   for(var x=0;x<=W;x+=6){
+    var y=H/2+Math.sin(x*freq+t+phase)*amp*Math.sin(x/W*Math.PI);
+    if(x)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+   }
+   ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.stroke();
+  }
+  function frame(ms){
+   var t=ms/1000;
+   ctx.clearRect(0,0,W,H);
+   wave(t*1.2,H*.28,.018,0,"rgba(219,232,226,.28)",1);
+   wave(t*.9,H*.2,.026,1.4,"rgba(219,232,226,.18)",1);
+   wave(t*1.6,H*.16,.012,2.2,"rgba(224,122,46,.75)",1.6);
+   if(!reduce && !document.hidden){raf=requestAnimationFrame(frame);}
+  }
+  size();
+  if(reduce){frame(0);} else {raf=requestAnimationFrame(frame);}
+  window.addEventListener("resize",function(){size(); if(reduce){frame(0);}});
+  document.addEventListener("visibilitychange",function(){
+   if(!reduce && !document.hidden){cancelAnimationFrame(raf); raf=requestAnimationFrame(frame);}
+  });
+ }
+ // 3. colour theme switch (remembered locally, falls back to system setting)
+ var btn=document.getElementById("theme-btn");
+ function current(){
+  return root.getAttribute("data-theme") || ((window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");
+ }
+ function label(){ btn.textContent = current()==="dark" ? "Light" : "Dark"; }
+ if(btn){
+  label();
+  btn.addEventListener("click",function(){
+   var next = current()==="dark" ? "light" : "dark";
+   root.setAttribute("data-theme",next);
+   try{localStorage.setItem("theme",next);}catch(e){}
+   label();
+  });
+ }
+})();
+</script>
+<script>
+(function(){
+ var dlg=document.getElementById("mark-note"); if(!dlg)return;
+ var list=dlg.querySelector("ul"); if(!list)return;
+ var items=list.querySelectorAll("li");
+ var mount=dlg.querySelector(".mk-mount");
+ mount.innerHTML =
+  '<svg class="mk-svg" viewBox="0 0 34 34" role="group" aria-label="Diagram of the mark: click a part to read about it">' +
+   '<path data-part="0" d="M22.13 2.9 A15 15 0 1 1 11.87 2.9" fill="none" stroke="#0f5566" stroke-width="2" stroke-linecap="round" tabindex="0" role="button" aria-label="Ring"/>' +
+   '<path data-part="0" d="M22.13 2.9 A15 15 0 1 1 11.87 2.9" fill="none" stroke="transparent" stroke-width="7" tabindex="-1"/>' +
+   '<path data-part="1" d="M4 17 Q10.5 7 17 17 T30 17" fill="none" stroke="#e07a2e" stroke-width="2.2" stroke-linecap="round" tabindex="0" role="button" aria-label="Wave"/>' +
+   '<path data-part="1" d="M4 17 Q10.5 7 17 17 T30 17" fill="none" stroke="transparent" stroke-width="7" tabindex="-1"/>' +
+   '<circle data-part="2" cx="17" cy="17" r="2.6" fill="#0f5566" tabindex="0" role="button" aria-label="Centre dot"/>' +
+   '<circle data-part="2" cx="17" cy="17" r="3.5" fill="transparent" tabindex="-1"/>' +
+  '</svg>' +
+  '<div class="mk-swatches" role="group" aria-label="Colours">' +
+   '<button type="button" data-part="3" data-swatch="petrol" style="background:#0f5566" aria-label="Petrol" aria-pressed="false"></button>' +
+   '<button type="button" data-part="3" data-swatch="ochre" style="background:#e07a2e" aria-label="Ochre" aria-pressed="false"></button>' +
+   '<button type="button" data-part="3" data-swatch="paper" style="background:#dbe8e2" aria-label="Paper" aria-pressed="false"></button>' +
+  '</div>' +
+  '<div class="mk-detail" aria-live="polite"></div>';
+ dlg.classList.add("interactive");
+ var svg=mount.querySelector(".mk-svg"), detail=mount.querySelector(".mk-detail");
+ var swatches=mount.querySelectorAll(".mk-swatches button");
+ function show(part){
+  var idx=parseInt(part,10);
+  detail.innerHTML = items[idx] ? items[idx].innerHTML : "";
+  var els=svg.querySelectorAll("[data-part]");
+  for(var i=0;i<els.length;i++){ els[i].style.opacity = (String(els[i].getAttribute("data-part"))===String(part)) ? "1" : ".35"; }
+  for(var j=0;j<swatches.length;j++){ swatches[j].setAttribute("aria-pressed", swatches[j].getAttribute("data-part")===String(part) && String(part)==="3" ? "true" : "false"); }
+ }
+ function onActivate(e){
+  var t=e.target.closest("[data-part]");
+  if(!t)return;
+  show(t.getAttribute("data-part"));
+ }
+ svg.addEventListener("click", onActivate);
+ mount.querySelector(".mk-swatches").addEventListener("click", onActivate);
+ svg.addEventListener("keydown", function(e){
+  if(e.key==="Enter"||e.key===" "){ var t=e.target.closest("[data-part]"); if(t){ e.preventDefault(); show(t.getAttribute("data-part")); } }
+ });
+ show(0);
+ dlg.addEventListener("close", function(){ show(0); });
+})();
+</script>
+<script>
+(function(){
+ var box=document.querySelector(".hero-art"); if(!box)return;
+ var fallback=box.querySelector("svg.fallback");
+ var test=document.createElement("canvas");
+ if(!fallback||!test.getContext||!test.getContext("2d"))return;
+ var D=Math.PI/180, W=480, H=430, R=150;
+ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ var cv=document.createElement("canvas");
+ cv.width=W*dpr; cv.height=H*dpr;
+ cv.setAttribute("role","img");
+ cv.setAttribute("aria-label","Three research directions as points on a rotating sphere. Drag to rotate; select a point to open its project.");
+ box.insertBefore(cv,fallback);
+ var nav=document.createElement("nav"); nav.className="sr-only"; nav.setAttribute("aria-label","Research projects");
+ box.appendChild(nav);
+ box.classList.add("live");
+ var ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+
+ var nodes=[
+  {name:"Protocell Dynamics", href:"research/origin-of-life.html", lat:18, lon:-35},
+  {name:"Quantum Measurement", href:"research/quantum-foundations.html", lat:-6, lon:12},
+  {name:"PaleoSound", href:"research/paleosound.html", lat:34, lon:58}
+ ];
+ nodes.forEach(function(n){
+  var a=document.createElement("a"); a.href=n.href; a.textContent=n.name; nav.appendChild(a);
+ });
+
+ var rx=-0.35, ry=0.4, dragging=false, moved=false, sx=0, sy=0, lastMove=0, hover=-1, raf=0, prev=performance.now(), phase=0;
+
+ function sph(lat,lon){ var la=lat*D, lo=lon*D; return [Math.cos(la)*Math.sin(lo), Math.sin(la), Math.cos(la)*Math.cos(lo)]; }
+ function rot(p){
+  var cy=Math.cos(ry), sy_=Math.sin(ry);
+  var x1=p[0]*cy+p[2]*sy_, z1=-p[0]*sy_+p[2]*cy;
+  var cx=Math.cos(rx), sx_=Math.sin(rx);
+  var y2=p[1]*cx-z1*sx_, z2=p[1]*sx_+z1*cx;
+  return [x1,y2,z2];
+ }
+ function pr(p){ return [W/2+p[0]*R, H/2-p[1]*R, p[2]]; }
+ function stroke(pts,rgb,aF,aB,lw){
+  ctx.lineWidth=lw; ctx.lineCap="round";
+  for(var i=1;i<pts.length;i++){
+   var a=pts[i-1], b=pts[i], z=(a[2]+b[2])/2;
+   ctx.strokeStyle="rgba("+rgb+","+(z>0?aF:aB)+")";
+   ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+  }
+ }
+ function draw(now){
+  var t=(now-prev)/1000; prev=now;
+  if(!dragging && !reduce && now-lastMove>1500){ ry+=t*0.12; }
+  phase+= reduce?0:t*1.3;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#d3e4dc"; ctx.fillRect(0,0,W,H);
+  var lat, lon, i, pts;
+  // parallels
+  for(lat=-60; lat<=60; lat+=20){
+   pts=[]; for(lon=0; lon<=360; lon+=4){ pts.push(pr(rot(sph(lat,lon)))); }
+   stroke(pts,"15,85,102",0.85,0.22,1.1);
+  }
+  // meridians
+  for(lon=0; lon<180; lon+=15){
+   pts=[]; for(lat=-90; lat<=90; lat+=3){ pts.push(pr(rot(sph(lat,lon)))); }
+   stroke(pts,"15,85,102",0.75,0.18,1);
+  }
+  // signal wave running around the sphere
+  pts=[];
+  for(lon=0; lon<=360; lon+=3){ pts.push(pr(rot(sph(16*Math.sin(3*lon*D+phase)+4*Math.sin(7*lon*D-phase*0.6), lon)))); }
+  stroke(pts,"196,98,28",0.95,0.3,2.2);
+  // arcs between the three directions
+  var P=nodes.map(function(n){ return sph(n.lat,n.lon); });
+  var pairs=[[0,1],[1,2],[0,2]];
+  pairs.forEach(function(pr2){
+   var A=P[pr2[0]], B=P[pr2[1]]; pts=[];
+   for(var k=0;k<=1.0001;k+=0.02){
+    var v=[A[0]*(1-k)+B[0]*k, A[1]*(1-k)+B[1]*k, A[2]*(1-k)+B[2]*k];
+    var m=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]); v=[v[0]/m,v[1]/m,v[2]/m];
+    pts.push(pr(rot(v)));
+   }
+   stroke(pts,"15,85,102",0.7,0.15,1.4);
+  });
+  // nodes
+  var proj=nodes.map(function(n,idx){
+   var q=pr(rot(P[idx])); return q;
+  });
+  var labels=[];
+  proj.forEach(function(q,idx){
+   var front=q[2]>0, isH=(hover===idx);
+   var r=(front?6:3.5)+(isH?3:0);
+   ctx.beginPath(); ctx.arc(q[0],q[1],r,0,Math.PI*2);
+   ctx.fillStyle=front?"rgba(196,98,28,1)":"rgba(196,98,28,0.35)"; ctx.fill();
+   if(front){ ctx.beginPath(); ctx.arc(q[0],q[1],r+5,0,Math.PI*2); ctx.strokeStyle="rgba(196,98,28,"+(isH?0.9:0.35)+")"; ctx.lineWidth=1; ctx.stroke(); }
+   if(front||isH){ labels.push([q,nodes[idx].name]); }
+  });
+  ctx.font="11px ui-monospace,Menlo,Consolas,monospace";
+  labels.forEach(function(l){
+   ctx.fillStyle="#15201d"; ctx.fillText(l[1].toUpperCase(), l[0][0]+12, l[0][1]-10);
+  });
+  ctx.fillStyle="#15201d"; ctx.font="10px ui-monospace,Menlo,Consolas,monospace";
+  ctx.fillText("FIG. 01 · DRAG TO ROTATE", 14, 22);
+  if(!reduce && !document.hidden){ raf=requestAnimationFrame(draw); }
+ }
+ function nodeAt(x,y){
+  var best=-1, bd=18*18;
+  nodes.forEach(function(n,idx){
+   var q=pr(rot(sph(n.lat,n.lon))); if(q[2]<=0)return;
+   var dx=q[0]-x, dy=q[1]-y, d=dx*dx+dy*dy;
+   if(d<bd){bd=d; best=idx;}
+  });
+  return best;
+ }
+ function local(e){
+  var r=cv.getBoundingClientRect();
+  return [(e.clientX-r.left)*W/r.width, (e.clientY-r.top)*H/r.height];
+ }
+ cv.addEventListener("pointerdown", function(e){
+  dragging=true; moved=false; var l=local(e); sx=l[0]; sy=l[1]; lastMove=performance.now();
+  cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  cv.classList.add("drag");
+ });
+ cv.addEventListener("pointermove", function(e){
+  var l=local(e);
+  if(dragging){
+   var dx=l[0]-sx, dy=l[1]-sy;
+   if(Math.abs(dx)+Math.abs(dy)>4) moved=true;
+   ry+=dx*0.008; rx=Math.max(-1.2,Math.min(1.2,rx+dy*0.008));
+   sx=l[0]; sy=l[1]; lastMove=performance.now();
+   if(reduce) draw(performance.now());
+  } else {
+   hover=nodeAt(l[0],l[1]);
+   cv.classList.toggle("over", hover>=0);
+   if(reduce) draw(performance.now());
+  }
+ });
+ function end(e){
+  if(!dragging)return;
+  dragging=false; cv.classList.remove("drag");
+  if(!moved){
+   var l=local(e), idx=nodeAt(l[0],l[1]);
+   if(idx>=0){ window.location.href=nodes[idx].href; }
+  }
+  lastMove=performance.now();
+ }
+ cv.addEventListener("pointerup", end);
+ cv.addEventListener("pointercancel", function(){ dragging=false; cv.classList.remove("drag"); });
+ cv.addEventListener("pointerleave", function(){ hover=-1; cv.classList.remove("over"); if(reduce) draw(performance.now()); });
+ document.addEventListener("visibilitychange", function(){
+  if(!reduce && !document.hidden){ cancelAnimationFrame(raf); prev=performance.now(); raf=requestAnimationFrame(draw); }
+ });
+ if(reduce){ draw(performance.now()); } else { raf=requestAnimationFrame(draw); }
+})();
+</script>
+<script>
+(function(){
+ var test=document.createElement("canvas");
+ if(!test.getContext||!test.getContext("2d"))return;
+ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var W=600,H=380, dpr=Math.min(2,window.devicePixelRatio||1);
+ var PET=[15,85,102], OCH=[224,122,46], PAPER="#dbe8e2", INK="#15201d";
+ function rgba(c,a){return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")";}
+ function mix(a,b,k){return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k];}
+ function rnd(a,b){return a+Math.random()*(b-a);}
+ function label(ctx,text,x,y,alpha){ctx.font="12px ui-monospace,Menlo,Consolas,monospace";ctx.fillStyle=rgba(INK.length?[21,32,29]:[0,0,0],alpha==null?1:alpha);ctx.fillText(text,x,y);}
+ function background(ctx,t){
+  ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
+  var g=ctx.createRadialGradient(W/2,H/2,40,W/2,H/2,W*0.7);
+  g.addColorStop(0,"rgba(255,255,255,0.35)"); g.addColorStop(1,"rgba(15,85,102,0.10)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=rgba(PET,0.10);
+  for(var x=24;x<W;x+=24){for(var y=24;y<H;y+=24){ctx.fillRect(x,y,1,1);}}
+ }
+
+ // 1. protocell droplets: living membranes, glowing polymers, bonds and sparks
+ function makeDroplets(){
+  var drops=[], sparks=[];
+  for(var i=0;i<7;i++){
+   var pol=[]; for(var k=0;k<5;k++){pol.push({a:rnd(0,6.28),d:rnd(0.2,0.7),s:rnd(0.3,0.9)});}
+   drops.push({x:rnd(90,510),y:rnd(110,290),r:rnd(18,32),tr:0,vx:0,vy:0,ph:rnd(0,6.28),pol:pol});
+  }
+  drops.forEach(function(d){d.tr=d.r;});
+  return {
+   step:function(st,t){
+    for(var i=0;i<drops.length;i++){
+     var d=drops[i];
+     d.vx+=rnd(-0.04,0.04); d.vy+=rnd(-0.04,0.04);
+     if(st.x!=null){var dx=st.x-d.x,dy=st.y-d.y,dd=Math.sqrt(dx*dx+dy*dy)+1; if(dd<170){d.vx+=dx/dd*0.045; d.vy+=dy/dd*0.045;}}
+     d.vx*=0.965; d.vy*=0.965; d.x+=d.vx; d.y+=d.vy;
+     if(d.x<d.r){d.x=d.r;d.vx=Math.abs(d.vx);} if(d.x>W-d.r){d.x=W-d.r;d.vx=-Math.abs(d.vx);}
+     if(d.y<d.r+34){d.y=d.r+34;d.vy=Math.abs(d.vy);} if(d.y>H-d.r-20){d.y=H-d.r-20;d.vy=-Math.abs(d.vy);}
+     d.r+=(d.tr-d.r)*0.08;
+    }
+    for(var a=0;a<drops.length;a++){for(var b=a+1;b<drops.length;b++){
+     var A=drops[a],B=drops[b],ex=B.x-A.x,ey=B.y-A.y,ed=Math.sqrt(ex*ex+ey*ey);
+     if(ed<(A.r+B.r)*0.62){
+      var wa=A.r*A.r, wb=B.r*B.r, tot=wa+wb;
+      A.x=(A.x*wa+B.x*wb)/tot; A.y=(A.y*wa+B.y*wb)/tot;
+      A.vx=(A.vx+B.vx)/2; A.vy=(A.vy+B.vy)/2;
+      A.tr=Math.min(Math.sqrt(tot),48); A.pol=A.pol.concat(B.pol).slice(0,9);
+      for(var s=0;s<10;s++){sparks.push({x:A.x,y:A.y,vx:rnd(-2,2),vy:rnd(-2,2),life:1});}
+      drops.splice(b,1); b--;
+     }
+    }}
+    if(drops.length<3 && Math.random()<0.02){drops.push({x:rnd(90,510),y:rnd(120,280),r:2,tr:rnd(12,18),vx:0,vy:0,ph:rnd(0,6.28),pol:[{a:0,d:0.4,s:0.5}]});}
+    drops.forEach(function(d){
+     if(d.pol.length && Math.random()<0.004){var q=d.pol[0]; q.d=Math.min(0.9,q.d+0.05);} 
+     if(d.r>30 && Math.random()<0.01){for(var j=0;j<6;j++){sparks.push({x:d.x+Math.cos(j)*d.r,y:d.y+Math.sin(j)*d.r,vx:Math.cos(j)*1.5,vy:Math.sin(j)*1.5,life:1});}}
+    });
+    sparks.forEach(function(p){p.x+=p.vx; p.y+=p.vy; p.vx*=0.94; p.vy*=0.94; p.life-=0.025;});
+    sparks=sparks.filter(function(p){return p.life>0;});
+    st.count=drops.length;
+   },
+   draw:function(ctx,st,t){
+    background(ctx,t);
+    // soft bonds between polymers of neighbouring droplets
+    for(var a=0;a<drops.length;a++){for(var b=a+1;b<drops.length;b++){
+     var A=drops[a],B=drops[b],dd=Math.hypot(B.x-A.x,B.y-A.y);
+     if(dd<(A.r+B.r)*1.6){ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.strokeStyle=rgba(OCH,0.10+0.2*(1-dd/((A.r+B.r)*1.6))); ctx.lineWidth=1; ctx.stroke();}
+    }}
+    drops.forEach(function(d,idx){
+     var pts=[];
+     for(var j=0;j<=64;j++){
+      var th=j/64*Math.PI*2;
+      var rr=d.r*(1+0.045*Math.sin(3*th+t*1.8+d.ph)+0.025*Math.sin(5*th-t*1.2));
+      pts.push([d.x+Math.cos(th)*rr, d.y+Math.sin(th)*rr]);
+     }
+     var g=ctx.createRadialGradient(d.x-d.r*0.35,d.y-d.r*0.35,d.r*0.1,d.x,d.y,d.r*1.1);
+     g.addColorStop(0,rgba(PET,0.05)); g.addColorStop(0.75,rgba(PET,0.22)); g.addColorStop(1,rgba(PET,0.42));
+     ctx.beginPath(); pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}); ctx.closePath();
+     ctx.fillStyle=g; ctx.fill();
+     ctx.shadowColor=rgba(PET,0.45); ctx.shadowBlur=12;
+     ctx.strokeStyle=rgba(PET,0.95); ctx.lineWidth=1.6; ctx.stroke();
+     ctx.shadowBlur=0;
+     // polymers orbit inside, joined by a faint web
+     var P=d.pol.map(function(q){var ang=q.a+t*0.35*q.s; return [d.x+Math.cos(ang)*d.r*q.d, d.y+Math.sin(ang)*d.r*q.d];});
+     ctx.lineWidth=0.8;
+     for(var i=0;i<P.length;i++){for(var k=i+1;k<P.length;k++){
+      var dd2=Math.hypot(P[i][0]-P[k][0],P[i][1]-P[k][1]);
+      if(dd2<d.r*0.9){ctx.beginPath(); ctx.moveTo(P[i][0],P[i][1]); ctx.lineTo(P[k][0],P[k][1]); ctx.strokeStyle=rgba(OCH,0.35*(1-dd2/(d.r*0.9))); ctx.stroke();}
+     }}
+     P.forEach(function(p,i){
+      ctx.shadowColor=rgba(OCH,0.9); ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.arc(p[0],p[1],2.4+Math.sin(t*2+i)*0.4,0,Math.PI*2);
+      ctx.fillStyle=rgb(OCH); ctx.fill(); ctx.shadowBlur=0;
+     });
+    });
+    sparks.forEach(function(p){ctx.beginPath(); ctx.arc(p.x,p.y,1.6*p.life+0.4,0,Math.PI*2); ctx.fillStyle=rgba(OCH,p.life); ctx.fill();});
+    label(ctx,"PROTOCELL · N="+st.count,18,26);
+    label(ctx,"HOVER TO GATHER · CLICK TO ADD",18,H-14,0.7);
+   },
+   click:function(st){drops.push({x:st.x,y:st.y,r:2,tr:rnd(9,13),vx:0,vy:0,ph:rnd(0,6.28),pol:[{a:0,d:0.4,s:0.6}]}); if(drops.length>14){drops.shift();}}
+  };
+ }
+ function rgb(c){return "rgb("+c[0]+","+c[1]+","+c[2]+")";}
+
+ // 2. interference: two waves, glowing sum, heat-coloured density, collapse on click
+ function makeWaves(){
+  var collapse=null, phiSmooth=0;
+  return {
+   step:function(st,t){
+    if(collapse){collapse.r+=2.2; collapse.a-=0.018; if(collapse.a<=0) collapse=null;}
+    var target=st.x!=null?(st.x/W)*Math.PI*2:0; phiSmooth+=(target-phiSmooth)*0.08;
+    st.phi=phiSmooth; st.count=0;
+   },
+   draw:function(ctx,st,t){
+    background(ctx,t);
+    var k=0.045, w=t*2.2, phi=st.phi||0, base=150, amp=44;
+    function y1(x){return Math.sin(k*x-w);} function y2(x){return Math.sin(k*x-w+phi);}
+    function path(fn,yoff,scale){ctx.beginPath(); for(var x=0;x<=W;x+=3){var y=yoff-fn(x)*scale; x?ctx.lineTo(x,y):ctx.moveTo(x,y);} }
+    var gA=ctx.createLinearGradient(0,0,W,0); gA.addColorStop(0,rgba(PET,0.1)); gA.addColorStop(0.5,rgba(PET,0.7)); gA.addColorStop(1,rgba(PET,0.1));
+    var gB=ctx.createLinearGradient(0,0,W,0); gB.addColorStop(0,rgba(OCH,0.1)); gB.addColorStop(0.5,rgba(OCH,0.8)); gB.addColorStop(1,rgba(OCH,0.1));
+    path(y1,base-60,amp*0.5); ctx.strokeStyle=gA; ctx.lineWidth=1.4; ctx.stroke();
+    path(y2,base-60,amp*0.5); ctx.strokeStyle=gB; ctx.lineWidth=1.4; ctx.stroke();
+    path(function(x){return (y1(x)+y2(x))/2;}, base, amp*0.9);
+    ctx.shadowColor=rgba(PET,0.5); ctx.shadowBlur=14; ctx.strokeStyle=rgba(PET,0.95); ctx.lineWidth=2.6; ctx.stroke(); ctx.shadowBlur=0;
+    // density |psi|^2 as heat cells: petrol (low) to ochre (high)
+    var cells=60, cw=W/cells, top=H-96;
+    for(var c=0;c<cells;c++){
+     var xx=c*cw+cw/2, sv=(y1(xx)+y2(xx))/2, dens=sv*sv;
+     var col=mix(PET,OCH,Math.pow(dens,1.5));
+     ctx.fillStyle=rgba(col,0.12+dens*0.8);
+     var hh=10+dens*14;
+     ctx.fillRect(c*cw+1,top+(24-hh),cw-2,hh);
+    }
+    if(st.x!=null){ctx.beginPath(); ctx.moveTo(st.x,base-130); ctx.lineTo(st.x,top); ctx.strokeStyle=rgba(INK.length?[21,32,29]:[0,0,0],0.18); ctx.setLineDash([2,4]); ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);}
+    if(collapse){
+     ctx.beginPath(); ctx.arc(collapse.x,collapse.y,collapse.r,0,Math.PI*2); ctx.strokeStyle=rgba(OCH,Math.max(0,collapse.a)); ctx.lineWidth=2; ctx.stroke();
+     var gg=ctx.createLinearGradient(0,collapse.y-40,0,collapse.y+40); gg.addColorStop(0,rgba(OCH,0)); gg.addColorStop(0.5,rgba(OCH,collapse.a)); gg.addColorStop(1,rgba(OCH,0));
+     ctx.fillStyle=gg; ctx.fillRect(collapse.x-2,collapse.y-40,4,80);
+    }
+    label(ctx,"INTERFERENCE · |ψ|²",18,26);
+    label(ctx,"PHASE "+((phi/Math.PI)%2).toFixed(2)+"π",18,50);
+    label(ctx,"MOVE TO SHIFT PHASE · CLICK TO MEASURE",18,H-14,0.7);
+   },
+   click:function(st){collapse={x:st.x,y:H-70,r:6,a:1};}
+  };
+ }
+
+ // 3. signal ring: smoothed bars with heat colours, rotating ticks, pulses, frequency readout
+ function makeRing(){
+  var N=120, cur=new Array(N).fill(0.3), pulses=[], rot=0;
+  return {
+   step:function(st,t){
+    pulses.forEach(function(p){p.r+=2.4;}); pulses=pulses.filter(function(p){return p.r<310;});
+    rot+=0.004;
+   },
+   draw:function(ctx,st,t){
+    background(ctx,t);
+    var cx=W/2, cy=H/2, R0=92;
+    var ang=st.x!=null?Math.atan2(st.y-cy,st.x-cx):null;
+    // rotating ticks
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot);
+    for(var q=0;q<72;q++){var a0=q/72*Math.PI*2; ctx.beginPath(); ctx.moveTo(Math.cos(a0)*(R0+96),Math.sin(a0)*(R0+96)); ctx.lineTo(Math.cos(a0)*(R0+(q%6===0?104:100)),Math.sin(a0)*(R0+(q%6===0?104:100))); ctx.strokeStyle=rgba(PET,q%6===0?0.5:0.22); ctx.lineWidth=1; ctx.stroke();}
+    ctx.restore();
+    for(var i=0;i<N;i++){
+     var th=i/N*Math.PI*2;
+     var v=0.5+0.5*Math.sin(3*th+t*2)*Math.sin(5*th-t*1.1)+0.25*Math.sin(9*th+t*3.1);
+     if(ang!=null){var da=Math.atan2(Math.sin(th-ang),Math.cos(th-ang)); v+=0.9*Math.exp(-da*da*18);}
+     v=Math.max(0,Math.min(1.4,v));
+     cur[i]+=(v-cur[i])*0.2;
+     var L=8+cur[i]*54, col=mix(PET,OCH,Math.min(1,Math.max(0,(cur[i]-0.9)*2)));
+     var x1=cx+Math.cos(th)*R0, y1=cy+Math.sin(th)*R0;
+     var x2=cx+Math.cos(th)*(R0+L), y2=cy+Math.sin(th)*(R0+L);
+     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+     ctx.strokeStyle=rgba(col,0.35+cur[i]*0.4); ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.stroke();
+    }
+    var halo=ctx.createRadialGradient(cx,cy,R0-30,cx,cy,R0);
+    halo.addColorStop(0,rgba(OCH,0)); halo.addColorStop(1,rgba(OCH,0.12));
+    ctx.beginPath(); ctx.arc(cx,cy,R0,0,Math.PI*2); ctx.fillStyle=halo; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,R0-18,0,Math.PI*2); ctx.setLineDash([3,6]); ctx.lineDashOffset=-t*12; ctx.strokeStyle=rgba(OCH,0.8); ctx.lineWidth=1.4; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset=0;
+    pulses.forEach(function(p){ctx.beginPath(); ctx.arc(cx,cy,p.r,0,Math.PI*2); ctx.strokeStyle=rgba(OCH,Math.max(0,1-p.r/310)); ctx.lineWidth=2.4*(1-p.r/400); ctx.stroke();});
+    ctx.shadowColor=rgba(OCH,0.9); ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(cx,cy,4.5,0,Math.PI*2); ctx.fillStyle=rgb(OCH); ctx.fill(); ctx.shadowBlur=0;
+    if(ang!=null){
+     var px=cx+Math.cos(ang)*(R0+60), py=cy+Math.sin(ang)*(R0+60);
+     ctx.beginPath(); ctx.arc(px,py,3.5,0,Math.PI*2); ctx.fillStyle=rgb(OCH); ctx.fill();
+     var a2=(ang+Math.PI*2)%(Math.PI*2), f=Math.round(40*Math.pow(50,a2/(Math.PI*2)));
+     label(ctx,"f ≈ "+f+" Hz",18,50);
+    }
+    label(ctx,"PALEOSOUND · SIGNAL",18,26);
+    label(ctx,"CLICK FOR A PULSE · MOVE TO TUNE",18,H-14,0.7);
+   },
+   click:function(st){pulses.push({r:20});}
+  };
+ }
+
+ var makers=[makeDroplets, makeWaves, makeRing];
+ var labelsAria=["Droplets gathering and merging","Interference pattern of two waves","Ring of signal bars tuned by pointer"];
+ var boxes=document.querySelectorAll(".project-art");
+ boxes.forEach(function(box,idx){
+  var fb=box.querySelector("svg"); if(!fb||!makers[idx])return;
+  fb.classList.add("fallback-art");
+  var cv=document.createElement("canvas"); cv.width=W*dpr; cv.height=H*dpr;
+  cv.setAttribute("role","img"); cv.setAttribute("aria-label",labelsAria[idx]);
+  box.insertBefore(cv,fb);
+  var ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  var st={x:null,y:null,count:0}, mk=makers[idx](), t=0, last=performance.now(), visible=true, raf=0;
+  function loc(e){var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
+  cv.addEventListener("pointermove",function(e){var l=loc(e); st.x=l[0]; st.y=l[1]; if(reduce){mk.draw(ctx,st,t);}});
+  cv.addEventListener("pointerleave",function(){st.x=null; st.y=null; if(reduce){mk.draw(ctx,st,t);}});
+  cv.addEventListener("click",function(e){var l=loc(e); st.x=l[0]; st.y=l[1]; mk.click(st); if(reduce){mk.draw(ctx,st,t);}});
+  if("IntersectionObserver" in window){
+   new IntersectionObserver(function(es){visible=es[0].isIntersecting; if(visible&&!reduce&&!raf){last=performance.now(); raf=requestAnimationFrame(frame);}}).observe(cv);
+  }
+  function frame(now){
+   var dt=Math.min(0.05,(now-last)/1000); last=now; t+=dt;
+   mk.step(st,t);
+   mk.draw(ctx,st,t);
+   raf=(visible&&!document.hidden)?requestAnimationFrame(frame):0;
+  }
+  if(reduce){mk.draw(ctx,st,0);} else {raf=requestAnimationFrame(frame);}
+ });
 })();
 </script>
 </body>
