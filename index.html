@@ -503,13 +503,15 @@ header .links a{color:#dbe8e2}
    }
    ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.stroke();
   }
+  var headVisible=true;
+  if("IntersectionObserver" in window){new IntersectionObserver(function(es){headVisible=es[0].isIntersecting; if(headVisible&&!reduce&&!document.hidden&&!raf){raf=requestAnimationFrame(frame);}}).observe(header);}
   function frame(ms){
    var t=ms/1000;
    ctx.clearRect(0,0,W,H);
    wave(t*1.2,H*.28,.018,0,"rgba(219,232,226,.28)",1);
    wave(t*.9,H*.2,.026,1.4,"rgba(219,232,226,.18)",1);
    wave(t*1.6,H*.16,.012,2.2,"rgba(224,122,46,.75)",1.6);
-   if(!reduce && !document.hidden){raf=requestAnimationFrame(frame);}
+   raf=(!reduce && !document.hidden && headVisible)?requestAnimationFrame(frame):0;
   }
   size();
   if(reduce){frame(0);} else {raf=requestAnimationFrame(frame);}
@@ -627,7 +629,10 @@ header .links a{color:#dbe8e2}
    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
   }
  }
+ var sphVisible=true, sphLast=0;
  function draw(now){
+  if(now-sphLast<33){ if(!reduce && !document.hidden && sphVisible){ raf=requestAnimationFrame(draw); } else { raf=0; } return; }
+  sphLast=now;
   var t=(now-prev)/1000; prev=now;
   if(!dragging && !reduce && now-lastMove>1500){ ry+=t*0.12; }
   phase+= reduce?0:t*1.3;
@@ -679,7 +684,7 @@ header .links a{color:#dbe8e2}
   });
   ctx.fillStyle="#15201d"; ctx.font="10px ui-monospace,Menlo,Consolas,monospace";
   ctx.fillText("FIG. 01 · DRAG TO ROTATE", 14, 22);
-  if(!reduce && !document.hidden){ raf=requestAnimationFrame(draw); }
+  raf=(!reduce && !document.hidden && sphVisible)?requestAnimationFrame(draw):0;
  }
  function nodeAt(x,y){
   var best=-1, bd=18*18;
@@ -726,8 +731,9 @@ header .links a{color:#dbe8e2}
  cv.addEventListener("pointercancel", function(){ dragging=false; cv.classList.remove("drag"); });
  cv.addEventListener("pointerleave", function(){ hover=-1; cv.classList.remove("over"); if(reduce) draw(performance.now()); });
  document.addEventListener("visibilitychange", function(){
-  if(!reduce && !document.hidden){ cancelAnimationFrame(raf); prev=performance.now(); raf=requestAnimationFrame(draw); }
+  if(!reduce && !document.hidden && sphVisible && !raf){ prev=performance.now(); raf=requestAnimationFrame(draw); }
  });
+ if("IntersectionObserver" in window){new IntersectionObserver(function(es){sphVisible=es[0].isIntersecting; if(sphVisible&&!reduce&&!document.hidden&&!raf){raf=requestAnimationFrame(draw);}}).observe(cv);}
  if(reduce){ draw(performance.now()); } else { raf=requestAnimationFrame(draw); }
 })();
 </script>
