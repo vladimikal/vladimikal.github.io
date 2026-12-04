@@ -30,6 +30,7 @@ p{font-size:17px}
 </head>
 <body>
 <main>
+<p class="sitenav"><a href="index.html">Home</a> · <a href="blog.html">Blog</a> · <a href="podcast.html">Podcast</a> · <a href="about.html">About</a></p>
 <p class="kicker">Writing</p>
 <h1>Blog</h1>
 <p class="muted">Essays on how science is explained: written for readers who are curious about research but not specialists.</p>
@@ -52,5 +53,17 @@ p{font-size:17px}
 <p class="muted">© 2026 Vladislav Druzhka. Text licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>: you may share with attribution, not for commercial use, not modified.</p>
 </footer>
 </main>
+<script>
+(function(){
+ if(location.search.indexOf("author")<0)return;
+ var d=new Date(), p=function(n){return String(n).padStart(2,"0");};
+ var day=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+ var v="---\ntitle: Заголовок записи\ndate: "+day+"\ndescription: Одно предложение о записи.\nslug: draft-slug\n---\nТекст записи. Абзацы разделяются пустой строкой.\n";
+ var href="https://github.com/vladimikal/vladimikal.github.io/new/main/posts-src?filename="+encodeURIComponent(day+"-draft.md")+"&value="+encodeURIComponent(v);
+ var a=document.createElement("a"); a.href=href; a.target="_blank"; a.rel="noopener"; a.textContent="✎ Новая запись (откроется GitHub)";
+ var box=document.createElement("p"); box.className="muted"; box.appendChild(a);
+ var main=document.querySelector("main"); if(main)main.appendChild(box);
+})();
+</script>
 </body>
 </html>
