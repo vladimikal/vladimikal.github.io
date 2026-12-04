@@ -4,12 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="PaleoSound: model reconstruction of possible sounds of extinct organisms, with model audio and waveforms. Work in progress.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="PaleoSound — DR / 03">
-<meta property="og:description" content="PaleoSound: model reconstruction of possible sounds of extinct organisms, with model audio and waveforms. Work in progress.">
-<meta property="og:url" content="https://vladimikal.github.io/research/paleosound.html">
-<meta property="og:image" content="https://vladimikal.github.io/og-default.png">
-<meta name="twitter:card" content="summary_large_image">
 <title>PaleoSound — DR / 03</title>
 <style>
 :root{--paper:#dbe8e2;--paper2:#c9dcd3;--ink:#15201d;--muted:#69716a;--green:#0f5566;--rust:#c4621c;--line:#a3bab0}
@@ -53,6 +47,19 @@ th{color:var(--green);font-weight:normal;text-transform:uppercase;font-size:11px
 @keyframes draw{to{stroke-dashoffset:0;fill-opacity:.18}}
 @media (prefers-reduced-motion: reduce){.ring-shape{animation:none;stroke-dashoffset:0}.pulse{transition:none}}
 @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* project page: reading progress and on-this-page nav */
+.rp{position:fixed;top:0;left:0;right:0;height:3px;background:#e07a2e;transform-origin:0 50%;transform:scaleX(0);z-index:50;pointer-events:none}
+.toc{display:none}
+@media (min-width:1200px){
+ .has-toc .toc{display:block;position:fixed;left:calc(50% + 370px);top:120px;width:210px;font:13px/1.4 Arial,sans-serif}
+}
+.toc-t{font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:2px;color:#0f5566;margin-bottom:10px}
+.toc ol{list-style:none;padding:0;margin:0}
+.toc a{display:block;padding:5px 0 5px 10px;border-left:2px solid transparent;color:#69716a;text-decoration:none}
+.toc a:hover{color:#15201d}
+.toc a.on{color:#e07a2e;border-left-color:#e07a2e}
+@media (prefers-reduced-motion: reduce){.toc a{transition:none}}
 </style>
 </head>
 <body>
@@ -108,7 +115,6 @@ th{color:var(--green);font-weight:normal;text-transform:uppercase;font-size:11px
 
 <p><a href="../index.html">← Back to the Independent Research Atlas</a></p>
 
-<p class="small">Related: <a href="../research.html">All research areas</a> · <a href="atlas.html">Research overview</a></p>
 </main>
 
 <script>
@@ -193,6 +199,42 @@ th{color:var(--green);font-weight:normal;text-transform:uppercase;font-size:11px
   } else {
     document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
   }
+})();
+</script>
+<script>
+(function(){
+ // reading progress bar
+ var bar=document.createElement("div"); bar.className="rp"; bar.setAttribute("aria-hidden","true");
+ document.body.appendChild(bar);
+ function progress(){
+  var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+  bar.style.transform="scaleX("+(max>0?Math.min(1,h.scrollTop/max):0)+")";
+ }
+ window.addEventListener("scroll",progress,{passive:true}); progress();
+ // on-this-page navigation for long pages (only with 3+ headings, wide screens)
+ var heads=[].slice.call(document.querySelectorAll("main h2"));
+ if(heads.length>=3){
+  var toc=document.createElement("nav"); toc.className="toc"; toc.setAttribute("aria-label","On this page");
+  toc.innerHTML='<div class="toc-t">On this page</div><ol></ol>';
+  var ol=toc.querySelector("ol");
+  heads.forEach(function(h,i){
+   if(!h.id){h.id="sec-"+(i+1);}
+   var li=document.createElement("li"), a=document.createElement("a");
+   a.href="#"+h.id; a.textContent=h.textContent; li.appendChild(a); ol.appendChild(li);
+  });
+  document.body.appendChild(toc); document.body.classList.add("has-toc");
+  var links=ol.querySelectorAll("a");
+  if("IntersectionObserver" in window){
+   var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+     if(e.isIntersecting){
+      for(var i=0;i<links.length;i++){links[i].classList.toggle("on", links[i].getAttribute("href")==="#"+e.target.id);}
+     }
+    });
+   },{rootMargin:"-30% 0px -60% 0px"});
+   heads.forEach(function(h){io.observe(h);});
+  }
+ }
 })();
 </script>
 </body>

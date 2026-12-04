@@ -4,12 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Quantum Measurement: historical and conceptual research on interpretations of quantum mechanics.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Quantum Measurement — DR / 03">
-<meta property="og:description" content="Quantum Measurement: historical and conceptual research on interpretations of quantum mechanics.">
-<meta property="og:url" content="https://vladimikal.github.io/research/quantum-foundations.html">
-<meta property="og:image" content="https://vladimikal.github.io/og-default.png">
-<meta name="twitter:card" content="summary_large_image">
 <title>Quantum Measurement — DR / 03</title>
 <style>
 :root{--paper:#dbe8e2;--ink:#15201d;--muted:#69716a;--green:#0f5566;--line:#a3bab0}
@@ -23,6 +17,19 @@ h1{font-weight:normal;font-size:clamp(38px,6vw,60px);letter-spacing:-1.5px;margi
 p{font-size:17px}
 .muted{color:var(--muted)}
 .small{font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+
+/* project page: reading progress and on-this-page nav */
+.rp{position:fixed;top:0;left:0;right:0;height:3px;background:#e07a2e;transform-origin:0 50%;transform:scaleX(0);z-index:50;pointer-events:none}
+.toc{display:none}
+@media (min-width:1200px){
+ .has-toc .toc{display:block;position:fixed;left:calc(50% + 370px);top:120px;width:210px;font:13px/1.4 Arial,sans-serif}
+}
+.toc-t{font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:2px;color:#0f5566;margin-bottom:10px}
+.toc ol{list-style:none;padding:0;margin:0}
+.toc a{display:block;padding:5px 0 5px 10px;border-left:2px solid transparent;color:#69716a;text-decoration:none}
+.toc a:hover{color:#15201d}
+.toc a.on{color:#e07a2e;border-left-color:#e07a2e}
+@media (prefers-reduced-motion: reduce){.toc a{transition:none}}
 </style>
 </head>
 <body>
@@ -30,12 +37,45 @@ p{font-size:17px}
 <p class="kicker">Research area 02 · Quantum foundations</p>
 <h1>Quantum Measurement</h1>
 <p class="muted">Historical and conceptual research on the interpretation of quantum mechanics.</p>
-<h2>What this research asks</h2>
-<p>The measurement problem in quantum mechanics may persist not because the mathematical formalism is incomplete, but because of a philosophical commitment inherited from Mach and Bohr: the observer is treated as constitutive of physical reality. This work asks whether that commitment is necessary.</p>
-<p>Two lines are pursued. The first is conceptual: reading the wave function as a statistical characteristic of an ensemble of identically prepared systems, in the tradition of Blokhintsev and Ballentine, and comparing it with relational approaches such as Rovelli's and Uemov's. The second is experimental: testing how the spin coherence time T&#8322; of nitrogen-vacancy centres in diamond depends on temperature and isotopic composition. Standard decoherence theory predicts this dependence too, so the proposed test does not by itself decide between interpretations.</p>
-<p class="small">Status: theoretical and preliminary. No laboratory data exist yet. The essay and the experimental proposal are in preparation.</p>
-<p class="small"><a href="origin-of-life.html">Connection to the protocell model</a> · <a href="program.html">Research programme</a></p>
+<p>Planned focus: ensemble interpretations, the work of D. I. Blokhintsev, decoherence and the problem of measurement.</p>
+<p class="small">Status: placeholder. Content is in preparation and has not been published.</p>
 <p><a href="../index.html">← Back to the Independent Research Atlas</a></p>
 </main>
+<script>
+(function(){
+ // reading progress bar
+ var bar=document.createElement("div"); bar.className="rp"; bar.setAttribute("aria-hidden","true");
+ document.body.appendChild(bar);
+ function progress(){
+  var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+  bar.style.transform="scaleX("+(max>0?Math.min(1,h.scrollTop/max):0)+")";
+ }
+ window.addEventListener("scroll",progress,{passive:true}); progress();
+ // on-this-page navigation for long pages (only with 3+ headings, wide screens)
+ var heads=[].slice.call(document.querySelectorAll("main h2"));
+ if(heads.length>=3){
+  var toc=document.createElement("nav"); toc.className="toc"; toc.setAttribute("aria-label","On this page");
+  toc.innerHTML='<div class="toc-t">On this page</div><ol></ol>';
+  var ol=toc.querySelector("ol");
+  heads.forEach(function(h,i){
+   if(!h.id){h.id="sec-"+(i+1);}
+   var li=document.createElement("li"), a=document.createElement("a");
+   a.href="#"+h.id; a.textContent=h.textContent; li.appendChild(a); ol.appendChild(li);
+  });
+  document.body.appendChild(toc); document.body.classList.add("has-toc");
+  var links=ol.querySelectorAll("a");
+  if("IntersectionObserver" in window){
+   var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+     if(e.isIntersecting){
+      for(var i=0;i<links.length;i++){links[i].classList.toggle("on", links[i].getAttribute("href")==="#"+e.target.id);}
+     }
+    });
+   },{rootMargin:"-30% 0px -60% 0px"});
+   heads.forEach(function(h){io.observe(h);});
+  }
+ }
+})();
+</script>
 </body>
 </html>
