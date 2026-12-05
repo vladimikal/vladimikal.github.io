@@ -68,7 +68,8 @@ def build(src):
     m = re.search(r"<!-- POSTS:START -->\n(.*?)<!-- POSTS:END -->", blog, re.S)
     keep = [l for l in m.group(1).splitlines()
             if l.strip() and f'href="posts/{name}"' not in l
-            and "No posts yet" not in l and "Post title" not in l]
+            and "No posts yet" not in l and "Post title" not in l
+            and re.search(r'class="date">[\d-]+', l)]
     items = sorted(keep + [line], key=lambda l: re.search(r'class="date">([\d-]+)', l).group(1), reverse=True)
     blog = blog[:m.start(1)] + "".join(l + "\n" for l in items) + blog[m.end(1):]
     blog_path.write_text(blog, encoding="utf-8")

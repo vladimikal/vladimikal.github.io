@@ -26,9 +26,12 @@ p{font-size:17px}
 .mini-support p{margin:0;font-size:15px;color:var(--muted)}
 .mini-support a{border:1px solid var(--rust,#e07a2e);padding:8px 14px;text-decoration:none;color:var(--ink)}
 .mini-support a:hover{background:var(--rust,#e07a2e);color:#faf7ee}
+.hero{position:relative;height:260px;background:var(--img,none) center/cover no-repeat,var(--paper)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--paper) 92%,transparent) 0%,transparent 100%)}
 </style>
 </head>
 <body>
+<div class="hero" aria-hidden="true" style="--img:url(posts/hero/blog.svg)"></div>
 <main>
 <p class="sitenav"><a href="index.html">Home</a> · <a href="blog.html">Blog</a> · <a href="podcast.html">Podcast</a> · <a href="about.html">About</a></p>
 <p class="kicker">Writing</p>
@@ -41,7 +44,6 @@ p{font-size:17px}
 <li><span class="date">2026-12-17</span><a href="posts/2026-12-17-quantum-measurement-puzzle.html">Кто выбирает результат измерения</a></li>
 <li><span class="date">2026-12-10</span><a href="posts/2026-12-10-protocells-shared-food.html">Гонка за общую кастрюлю</a></li>
 <!-- POSTS:END -->
-<li><span class="muted">No posts yet.</span></li>
 </ul>
 
 <p><a href="index.html">← Back to the Independent Research Atlas</a></p>
