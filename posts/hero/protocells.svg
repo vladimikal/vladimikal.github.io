@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<g fill="none" stroke="#0f5566" stroke-width="2" opacity=".55">
+<path d="M0 260 C 200 200, 300 320, 500 250 S 800 180, 1000 260 S 1150 300, 1200 240"/>
+<path d="M0 300 C 220 250, 340 360, 560 300 S 820 230, 1040 300 S 1160 330, 1200 290"/>
+</g>
+<g stroke="#0f5566" stroke-width="1.2" opacity=".45">
+<line x1="260" y1="150" x2="420" y2="210"/><line x1="420" y1="210" x2="610" y2="130"/><line x1="610" y1="130" x2="800" y2="200"/><line x1="800" y1="200" x2="960" y2="120"/>
+</g>
+<g>
+<circle cx="260" cy="150" r="46" fill="#0f5566" fill-opacity=".18" stroke="#0f5566" stroke-width="2"/>
+<circle cx="420" cy="210" r="30" fill="#0f5566" fill-opacity=".22" stroke="#0f5566" stroke-width="2"/>
+<circle cx="610" cy="130" r="62" fill="#0f5566" fill-opacity=".14" stroke="#0f5566" stroke-width="2"/>
+<circle cx="800" cy="200" r="36" fill="#e07a2e" fill-opacity=".25" stroke="#e07a2e" stroke-width="2"/>
+<circle cx="960" cy="120" r="50" fill="#0f5566" fill-opacity=".16" stroke="#0f5566" stroke-width="2"/>
+</g>
+<g fill="#e07a2e">
+<circle cx="250" cy="142" r="6"/><circle cx="276" cy="168" r="4"/><circle cx="604" cy="122" r="7"/><circle cx="632" cy="150" r="4"/><circle cx="950" cy="112" r="5"/><circle cx="800" cy="196" r="6"/>
+</g>
+</svg>

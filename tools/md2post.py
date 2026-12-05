@@ -54,6 +54,10 @@ def build(src):
                .replace("POST TITLE", html.escape(meta["title"]))
                .replace("DATE · READING TIME", html.escape(meta["date"]))
                .replace("<p>First paragraph of the post.</p>", body_html))
+    hero = meta.get("hero", "blog")
+    if not (POSTS / "hero" / f"{hero}.svg").exists():
+        sys.exit(f"{name}: нет картинки posts/hero/{hero}.svg (поле hero: protocells, quantum, sound или blog)")
+    page = page.replace("hero/blog.svg", f"hero/{hero}.svg")
     out.write_text(page, encoding="utf-8")
     blog_path = SITE / "blog.html"
     blog = blog_path.read_text(encoding="utf-8")
@@ -61,9 +65,12 @@ def build(src):
         sys.exit("В blog.html нет маркеров <!-- POSTS:START --> / <!-- POSTS:END -->.")
     line = (f'<li><span class="date">{meta["date"]}</span>'
             f'<a href="posts/{name}">{html.escape(meta["title"])}</a></li>')
-    blog = re.sub(r"(<!-- POSTS:START -->\n)(.*?)(<!-- POSTS:END -->)",
-                  lambda m: m.group(1) + line + "\n" + m.group(3), blog, count=1, flags=re.S)
-    blog = blog.replace('<li><span class="muted">No posts yet.</span></li>\n', "")
+    m = re.search(r"<!-- POSTS:START -->\n(.*?)<!-- POSTS:END -->", blog, re.S)
+    keep = [l for l in m.group(1).splitlines()
+            if l.strip() and f'href="posts/{name}"' not in l
+            and "No posts yet" not in l and "Post title" not in l]
+    items = sorted(keep + [line], key=lambda l: re.search(r'class="date">([\d-]+)', l).group(1), reverse=True)
+    blog = blog[:m.start(1)] + "".join(l + "\n" for l in items) + blog[m.end(1):]
     blog_path.write_text(blog, encoding="utf-8")
     print(f"создано: posts/{name}")
 
