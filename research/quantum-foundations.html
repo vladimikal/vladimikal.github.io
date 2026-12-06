@@ -147,10 +147,12 @@ p{font-size:17px}
 
 
 
- // snow on the home page only: sparse flakes that pile up on text when the page is left alone; shake the mouse to knock them off
+
+ // snow on the home page only: a 4px grid over the screen; letters are obstacles, snow lands on them,
+ // slides off slopes, a staff (cursor) sweeps it away, and a click throws a snowball that covers words
  var HOME=document.body.hasAttribute("data-snow");
- var cv=null, ctx=null, W=innerWidth, H=innerHeight, dpr=Math.min(1.5,window.devicePixelRatio||1);
- var flakes=[], drifts=[], raf=0, last=0, running=false, px=-999, py=-999, blocks=[], blocksT=0, MAXH=10, lastRelax=0;
+ var cv=null, ctx=null, sCv=null, sCtx=null, W=innerWidth, H=innerHeight, dpr=Math.min(1.5,window.devicePixelRatio||1);
+ var flakes=[], raf=0, last=0, running=false, px=-999, py=-999, lastRelax=0, dirty=true, CS=4, cols=0, rows=0, solid=null, snow=null, scrollT=0, rebuildTimer=0, MAXH=4;
 
  function makeSprite(color){
   var S=56, c=document.createElement("canvas"); c.width=S*dpr; c.height=S*dpr;
@@ -170,12 +172,24 @@ p{font-size:17px}
  }
  var SPR_LIGHT=null, SPR_DARK=null;
  function sprites(){ if(!SPR_LIGHT){ SPR_LIGHT=makeSprite("rgba(15,85,102,0.8)"); SPR_DARK=makeSprite("rgba(227,239,233,0.85)"); } }
-
- function size(){ W=innerWidth; H=innerHeight; if(cv){ cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); } }
  function rnd(a,b){ return a+Math.random()*(b-a); }
+ function ix(c,r){ return r*cols+c; }
+ function inside(c,r){ return c>=0 && c<cols && r>=0 && r<rows; }
+
+ function size(){
+  W=innerWidth; H=innerHeight;
+  if(cv){ cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  if(HOME){
+   cols=Math.ceil(W/CS); rows=Math.ceil(H/CS);
+   solid=new Uint8Array(cols*rows); snow=new Uint8Array(cols*rows);
+   sCv.width=W*dpr; sCv.height=H*dpr; sCtx.setTransform(dpr,0,0,dpr,0,0);
+   dirty=true;
+  }
+ }
+
  function falling(f,x,y){
   f.x=x; f.y=y; f.py=y; f.vx=0; f.vy=rnd(0.25,0.6); f.rot=rnd(0,6.28); f.vr=rnd(-0.01,0.01);
-  f.w=rnd(8,15); f.s=rnd(0,6.28); f.sp=rnd(0.005,0.02); f.alpha=rnd(0.25,0.5); f.landed=false;
+  f.w=rnd(8,15); f.s=rnd(0,6.28); f.sp=rnd(0.005,0.02); f.alpha=rnd(0.3,0.55); f.landed=false;
  }
  function make(){
   flakes=[];
@@ -183,99 +197,137 @@ p{font-size:17px}
   for(var k=0;k<n;k++){ var f={temp:false}; falling(f,rnd(0,W),rnd(0,H)); flakes.push(f); }
  }
  function spawnFall(x,y,n){
-  for(var k=0;k<n && flakes.length<90;k++){
+  for(var k=0;k<n && flakes.length<120;k++){
    var f={temp:true}; falling(f,x+rnd(-12,12),y); f.vy=rnd(0.8,1.6); f.vx=rnd(-0.8,0.8); flakes.push(f);
   }
  }
- function blocksNow(){
-  var now=performance.now();
-  if(now-blocksT<400) return blocks;
-  blocksT=now; blocks=[];
-  var els=document.querySelectorAll("h1,h2,h3,p,li,figcaption,blockquote");
-  var seen={};
-  for(var i=0;i<els.length;i++){
-   var e=els[i];
-   if(e.closest("header,nav,footer,.ny-garland")) continue;
-   var er=e.getBoundingClientRect();
-   if(er.bottom<0||er.top>H) continue;
-   var rg=document.createRange(); rg.selectNodeContents(e);
-   var rs=rg.getClientRects();
-   for(var j=0;j<rs.length;j++){
-    var r=rs[j];
-    if(r.width<24||r.height<6||r.top<0||r.top>H) continue;
-    var key=Math.round(r.top)+":"+Math.round(r.left);
-    if(seen[key]) continue; seen[key]=1;
-    blocks.push({l:r.left,r:r.right,t:r.top});
+
+ // is there snow or a letter under cell (c,r)?
+ function supported(c,r){
+  if(!inside(c,r)) return false;
+  var i=ix(c,r); return solid[i]===1 || snow[i]>0;
+ }
+ // put snow on cell (c,r); a full cell pushes the snow up
+ function deposit(c,r,amt){
+  for(var k=0;k<4 && inside(c,r);k++){
+   var i=ix(c,r);
+   if(!solid[i] && snow[i]<MAXH){ snow[i]=Math.min(MAXH,snow[i]+amt); dirty=true; return true; }
+   r--;
+  }
+  return false;
+ }
+
+ // mark the top of every visible letter as an obstacle (one cell per letter top)
+ function rebuildSolid(){
+  if(!HOME || !solid) return;
+  solid.fill(0);
+  var tw=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  var node, rg=document.createRange(), CNT=0;
+  while((node=tw.nextNode())){
+   var p=node.parentNode;
+   if(!p || (p.closest && p.closest("header,nav,footer,script,style,canvas,.ny-garland,.ny-toggle"))) continue;
+   var pr=p.getBoundingClientRect();
+   if(pr.bottom<0 || pr.top>H) continue;
+   var txt=node.nodeValue||"";
+   for(var i=0;i<txt.length;i++){
+    var ch=txt.charAt(i);
+    if(ch===" "||ch==="\n"||ch==="\t") continue;
+    rg.setStart(node,i); rg.setEnd(node,i+1);
+    var r=rg.getBoundingClientRect();
+    if(r.width<1 || r.bottom<0 || r.top>H) continue;
+    var row=Math.floor((r.top+r.height*0.2)/CS);
+    var c0=Math.floor(r.left/CS), c1=Math.floor((r.right-1)/CS);
+    for(var c=c0;c<=c1;c++){ if(inside(c,row)) solid[ix(c,row)]=1; }
+    if(++CNT>4000) break;
    }
   }
-  return blocks;
+  dirty=true;
  }
- // snow slides: steep steps flow downhill, and snow at a line end slides off
+
+ // snow slides: a heap spreads sideways onto lower ground and falls where there is nothing under it
  function relax(){
-  for(var k=drifts.length-1;k>=0;k--){
-   var D=drifts[k], b=D.bins, N=b.length;
-   for(var i=0;i<N-1;i++){
-    var d=b[i]-b[i+1];
-    if(d>2.5){ var m=(d-2.5)*0.25; b[i]-=m; b[i+1]+=m; }
-    else if(d<-2.5){ var m2=(-d-2.5)*0.25; b[i+1]-=m2; b[i]+=m2; }
+  var c,r,i,d,nc,ni;
+  for(r=rows-1;r>=0;r--){
+   for(c=0;c<cols;c++){
+    i=ix(c,r);
+    if(snow[i]===0 || solid[i]) continue;
+    if(r===rows-1){ snow[i]=0; continue; }
+    if(!supported(c,r+1)){
+     snow[i]--; snow[ix(c,r+1)]=Math.min(MAXH,snow[ix(c,r+1)]+1);
+     continue;
+    }
+    if(snow[i]>=2 && Math.random()<0.5){
+     d=Math.random()<0.5?-1:1; nc=c+d;
+     if(inside(nc,r)){
+      ni=ix(nc,r);
+      if(!solid[ni] && snow[ni]<snow[i]-1 && supported(nc,r+1)){ snow[i]--; snow[ni]++; }
+     }
+    }
    }
-   var e0=b[0]-b[1];
-   if(e0>1){ var s0=e0*0.3; b[0]-=s0; spawnFall(D.l+2, D.t-b[0]-4, 1); }
-   var e1=b[N-1]-b[N-2];
-   if(e1>1){ var s1=e1*0.3; b[N-1]-=s1; spawnFall(D.r-2, D.t-b[N-1]-4, 1); }
   }
+  dirty=true;
  }
- function land(f,B){
-  var D=null;
-  for(var k=0;k<drifts.length;k++){ var q=drifts[k]; if(Math.abs(q.t-B.t)<2&&Math.abs(q.l-B.l)<2){ D=q; break; } }
-  if(!D){
-   if(drifts.length>=160) return;
-   D={l:B.l,r:B.r,t:B.t,bins:new Float32Array(Math.ceil((B.r-B.l)/4)+2)};
-   drifts.push(D);
-  }
-  var bi=Math.round((f.x-D.l)/4), N=D.bins.length;
-  for(var j=-3;j<=3;j++){
-   var idx=bi+j; if(idx<0||idx>=N) continue;
-   var wgt=1-Math.abs(j)/4;
-   D.bins[idx]=Math.min(MAXH,D.bins[idx]+2.2*wgt);
-  }
- }
- function drawDrifts(dark){
-  if(!drifts.length) return;
-  ctx.save();
-  ctx.fillStyle=dark?"rgba(227,239,233,0.85)":"rgba(248,252,251,0.92)";
-  ctx.strokeStyle=dark?"rgba(127,193,209,0.5)":"rgba(15,85,102,0.35)";
-  ctx.lineWidth=1;
-  for(var k=0;k<drifts.length;k++){
-   var D=drifts[k], N=D.bins.length;
-   ctx.beginPath(); ctx.moveTo(D.l,D.t);
-   for(var i=0;i<N;i++){ var x=Math.min(D.l+i*4,D.r); ctx.lineTo(x,D.t-D.bins[i]); }
-   ctx.lineTo(D.r,D.t); ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
- }
- function shake(x,y){
-  for(var k=0;k<drifts.length;k++){
-   var D=drifts[k];
-   if(x<D.l-8||x>D.r+8||y<D.t-MAXH-14||y>D.t+14) continue;
-   var c=Math.round((x-D.l)/4), N=D.bins.length, lost=0;
-   for(var j=-6;j<=6;j++){
-    var idx=c+j; if(idx<0||idx>=N) continue;
-    var h=D.bins[idx];
-    if(h>0.3){ var g=h*0.6; D.bins[idx]=h-g; lost+=g; }
+
+ function drawSnow(){
+  sCtx.setTransform(1,0,0,1,0,0); sCtx.clearRect(0,0,sCv.width,sCv.height);
+  sCtx.setTransform(dpr,0,0,dpr,0,0);
+  sCtx.fillStyle=isDark()?"rgba(227,239,233,0.9)":"rgba(250,253,252,0.95)";
+  for(var r=0;r<rows;r++){
+   for(var c=0;c<cols;c++){
+    var h=snow[r*cols+c]; if(!h) continue;
+    sCtx.globalAlpha=Math.min(0.95,0.3+0.2*h);
+    sCtx.fillRect(c*CS,r*CS,CS,CS);
    }
-   if(lost>0) spawnFall(x, D.t-MAXH-6, Math.min(8,Math.ceil(lost)));
   }
+  sCtx.globalAlpha=1;
+  dirty=false;
  }
+
+ // the staff sweeps snow away wherever the pointer goes
+ function sweep(x,y,rad){
+  if(!HOME || !snow) return;
+  var c0=Math.floor((x-rad)/CS), c1=Math.floor((x+rad)/CS), r0=Math.floor((y-rad)/CS), r1=Math.floor((y+rad)/CS);
+  var removed=0;
+  for(var r=r0;r<=r1;r++){
+   for(var c=c0;c<=c1;c++){
+    if(!inside(c,r)) continue;
+    var i=ix(c,r); if(!snow[i]) continue;
+    var dx=c*CS+2-x, dy=r*CS+2-y;
+    if(dx*dx+dy*dy<rad*rad){ removed+=snow[i]; snow[i]=0; }
+   }
+  }
+  if(removed){ dirty=true; spawnFall(x,y,Math.min(3,removed)); }
+ }
+
+ // a snowball hits and covers everything under a random patch around the click
+ function snowball(x,y){
+  if(!HOME || !snow) return;
+  var R=rnd(40,72), cx=x+rnd(-16,16), cy=y+rnd(-12,12);
+  var c0=Math.floor((cx-R)/CS), c1=Math.floor((cx+R)/CS), r0=Math.floor((cy-R)/CS), r1=Math.floor((cy+R)/CS);
+  for(var r=r0;r<=r1;r++){
+   for(var c=c0;c<=c1;c++){
+    if(!inside(c,r)) continue;
+    var dx=c*CS+2-cx, dy=r*CS+2-cy;
+    if(dx*dx+dy*dy>R*R) continue;
+    if(Math.random()<0.15) continue;
+    if(supported(c,r+1) && !solid[ix(c,r)]){
+     snow[ix(c,r)]=Math.min(MAXH,snow[ix(c,r)]+2+Math.floor(rnd(0,3)));
+    }
+   }
+  }
+  dirty=true;
+  spawnFall(cx,cy,10);
+ }
+
  function step(t){
   if(!running)return;
   if(t-last<33){ raf=requestAnimationFrame(step); return; }
   var dt=Math.min(0.1,(t-last)/1000); last=t;
   if(t-lastRelax>120){ lastRelax=t; relax(); }
+  if(dirty) drawSnow();
   ctx.clearRect(0,0,W,H);
-  var dark=isDark(), spr=dark?SPR_DARK:SPR_LIGHT;
-  drawDrifts(dark);
-  var bs=blocksNow();
+  ctx.drawImage(sCv,0,0,W,H);
+  var spr=isDark()?SPR_DARK:SPR_LIGHT;
   for(var k=0;k<flakes.length;k++){
    var f=flakes[k];
    f.py=f.y;
@@ -285,16 +337,13 @@ p{font-size:17px}
    f.s+=f.sp; f.y+=f.vy*60*dt; f.x+=(Math.sin(f.s)*0.3+f.vx)*60*dt;
    f.rot+=f.vr*60*dt;
    if(f.temp){
-    if(f.y>H+30){ flakes.splice(k,1); k--; continue; }
+    if(f.y>H+30 || f.x<-30 || f.x>W+30){ flakes.splice(k,1); k--; continue; }
    } else {
-    var hit=false;
-    for(var b=0;b<bs.length;b++){
-     var B=bs[b];
-     if(f.x>=B.l&&f.x<=B.r&&f.py<=B.t&&f.y>=B.t){ land(f,B); hit=true; break; }
-    }
-    if(hit||f.y>H+30){ falling(f,rnd(0,W),-20); continue; }
+    var c=Math.floor(f.x/CS), r=Math.floor(f.y/CS);
+    if(f.y>H+30){ falling(f,rnd(0,W),-20); continue; }
+    if(f.y>f.py && supported(c,r+1) && deposit(c,r,1)){ falling(f,rnd(0,W),-20); continue; }
+    if(f.x<-30)f.x=W+30; if(f.x>W+30)f.x=-30;
    }
-   if(f.x<-30)f.x=W+30; if(f.x>W+30)f.x=-30;
    ctx.save(); ctx.globalAlpha=f.alpha; ctx.translate(f.x,f.y); ctx.rotate(f.rot);
    ctx.drawImage(spr,-f.w/2,-f.w/2,f.w,f.w); ctx.restore();
   }
@@ -304,9 +353,8 @@ p{font-size:17px}
  function stop(){ running=false; cancelAnimationFrame(raf); if(ctx) ctx.clearRect(0,0,W,H); }
  function pointer(e){
   if(px<-900){ px=e.clientX; py=e.clientY; return; }
-  var sp=Math.hypot(e.clientX-px,e.clientY-py);
   px=e.clientX; py=e.clientY;
-  if(running && sp>25) shake(px,py);
+  if(running) sweep(px,py,14);
  }
 
  // fireworks on click (only while particles are alive)
@@ -337,22 +385,38 @@ p{font-size:17px}
   if(parts.length>260) parts.splice(0,parts.length-260);
   if(!fraf) fraf=requestAnimationFrame(fstep);
  }
+
  document.addEventListener("click",function(e){
-  if(e.target.closest&&e.target.closest("a,button,input,textarea,select,summary,label,.ny-orn")) return;
+  if(e.target.closest&&e.target.closest("a,button,input,textarea,select,summary,label,canvas,.ny-orn")) return;
+  if(HOME && running){ snowball(e.clientX,e.clientY); return; }
   burst(e.clientX,e.clientY);
  });
 
  // init
- size(); fsize();
- window.addEventListener("resize",function(){ size(); fsize(); if(HOME){ drifts.length=0; blocksT=0; make(); } });
-
+ sprites();
  if(HOME){
   cv=document.createElement("canvas"); cv.className="ny-snow"; cv.setAttribute("aria-hidden","true");
   document.body.appendChild(cv); ctx=cv.getContext("2d");
-  sprites(); size(); make();
+  sCv=document.createElement("canvas"); sCtx=sCv.getContext("2d");
+  var svgStaff="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='40' viewBox='0 0 24 40'><path d='M12 39V13q0-10 8-10q6 0 4 6' fill='none' stroke='#8a5a2b' stroke-width='3' stroke-linecap='round'/><path d='M12 39V13' stroke='#e07a2e' stroke-width='1' opacity='.7'/></svg>";
+  var cs=document.createElement("style");
+  cs.textContent="body[data-snow]{cursor:url(\"data:image/svg+xml,"+encodeURIComponent(svgStaff)+"\") 4 36, auto}body[data-snow] a,body[data-snow] button,body[data-snow] summary,body[data-snow] label{cursor:pointer}";
+  document.head.appendChild(cs);
+ }
+ size(); fsize();
+ window.addEventListener("resize",function(){ size(); fsize(); if(HOME){ make(); rebuildSolid(); } });
+ if(HOME){
+  make();
+  rebuildSolid();
+  window.addEventListener("load",rebuildSolid);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(rebuildSolid);
+  window.addEventListener("scroll",function(){
+   if(!snow) return;
+   snow.fill(0); dirty=true;
+   clearTimeout(scrollT); scrollT=setTimeout(rebuildSolid,250);
+  },{passive:true});
   window.addEventListener("pointermove",pointer,{passive:true});
   window.addEventListener("pointerleave",function(){ px=py=-999; });
-  window.addEventListener("scroll",function(){ drifts.length=0; blocksT=0; },{passive:true});
 
   var btn=document.createElement("button"); btn.type="button"; btn.className="ny-toggle";
   var label=function(){ btn.textContent="❄"; btn.title=running?"снег выкл":"снег вкл"; btn.setAttribute("aria-label",btn.title); btn.setAttribute("aria-pressed",running?"true":"false"); };
