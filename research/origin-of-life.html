@@ -296,7 +296,7 @@ th{color:var(--green);font-weight:normal;text-transform:uppercase;font-size:11px
  // snow on the home page only: sparse flakes that pile up on text when the page is left alone; shake the mouse to knock them off
  var HOME=document.body.hasAttribute("data-snow");
  var cv=null, ctx=null, W=innerWidth, H=innerHeight, dpr=Math.min(1.5,window.devicePixelRatio||1);
- var flakes=[], drifts=[], raf=0, last=0, running=false, px=-999, py=-999, blocks=[], blocksT=0, MAXH=12;
+ var flakes=[], drifts=[], raf=0, last=0, running=false, px=-999, py=-999, blocks=[], blocksT=0, MAXH=10, lastRelax=0;
 
  function makeSprite(color){
   var S=56, c=document.createElement("canvas"); c.width=S*dpr; c.height=S*dpr;
@@ -325,7 +325,7 @@ th{color:var(--green);font-weight:normal;text-transform:uppercase;font-size:11px
  }
  function make(){
   flakes=[];
-  var n=Math.max(8,Math.min(26,Math.round(W*H/50000)));
+  var n=Math.max(12,Math.min(44,Math.round(W*H/25000)));
   for(var k=0;k<n;k++){ var f={temp:false}; falling(f,rnd(0,W),rnd(0,H)); flakes.push(f); }
  }
  function spawnFall(x,y,n){
@@ -335,23 +335,47 @@ th{color:var(--green);font-weight:normal;text-transform:uppercase;font-size:11px
  }
  function blocksNow(){
   var now=performance.now();
-  if(now-blocksT<200) return blocks;
+  if(now-blocksT<400) return blocks;
   blocksT=now; blocks=[];
   var els=document.querySelectorAll("h1,h2,h3,p,li,figcaption,blockquote");
+  var seen={};
   for(var i=0;i<els.length;i++){
    var e=els[i];
    if(e.closest("header,nav,footer,.ny-garland")) continue;
-   var r=e.getBoundingClientRect();
-   if(r.width<60||r.height<8||r.top<0||r.top>H) continue;
-   blocks.push({l:r.left,r:r.right,t:r.top});
+   var er=e.getBoundingClientRect();
+   if(er.bottom<0||er.top>H) continue;
+   var rg=document.createRange(); rg.selectNodeContents(e);
+   var rs=rg.getClientRects();
+   for(var j=0;j<rs.length;j++){
+    var r=rs[j];
+    if(r.width<24||r.height<6||r.top<0||r.top>H) continue;
+    var key=Math.round(r.top)+":"+Math.round(r.left);
+    if(seen[key]) continue; seen[key]=1;
+    blocks.push({l:r.left,r:r.right,t:r.top});
+   }
   }
   return blocks;
+ }
+ // snow slides: steep steps flow downhill, and snow at a line end slides off
+ function relax(){
+  for(var k=drifts.length-1;k>=0;k--){
+   var D=drifts[k], b=D.bins, N=b.length;
+   for(var i=0;i<N-1;i++){
+    var d=b[i]-b[i+1];
+    if(d>2.5){ var m=(d-2.5)*0.25; b[i]-=m; b[i+1]+=m; }
+    else if(d<-2.5){ var m2=(-d-2.5)*0.25; b[i+1]-=m2; b[i]+=m2; }
+   }
+   var e0=b[0]-b[1];
+   if(e0>1){ var s0=e0*0.3; b[0]-=s0; spawnFall(D.l+2, D.t-b[0]-4, 1); }
+   var e1=b[N-1]-b[N-2];
+   if(e1>1){ var s1=e1*0.3; b[N-1]-=s1; spawnFall(D.r-2, D.t-b[N-1]-4, 1); }
+  }
  }
  function land(f,B){
   var D=null;
   for(var k=0;k<drifts.length;k++){ var q=drifts[k]; if(Math.abs(q.t-B.t)<2&&Math.abs(q.l-B.l)<2){ D=q; break; } }
   if(!D){
-   if(drifts.length>=60) return;
+   if(drifts.length>=160) return;
    D={l:B.l,r:B.r,t:B.t,bins:new Float32Array(Math.ceil((B.r-B.l)/4)+2)};
    drifts.push(D);
   }
@@ -393,6 +417,7 @@ th{color:var(--green);font-weight:normal;text-transform:uppercase;font-size:11px
   if(!running)return;
   if(t-last<33){ raf=requestAnimationFrame(step); return; }
   var dt=Math.min(0.1,(t-last)/1000); last=t;
+  if(t-lastRelax>120){ lastRelax=t; relax(); }
   ctx.clearRect(0,0,W,H);
   var dark=isDark(), spr=dark?SPR_DARK:SPR_LIGHT;
   drawDrifts(dark);
