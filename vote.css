@@ -1,0 +1,15 @@
+#vote-widget { margin: 2rem 0; }
+#vote-widget ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+#vote-widget li { background: var(--card, #15402f); border-radius: 14px; padding: 12px 16px; min-width: 0; }
+#vote-widget li.mine { outline: 2px solid #e8b04b; outline-offset: -2px; }
+#vote-widget h2 { margin: 0 0 8px; }
+#vote-widget [data-status] { min-height: 1.5em; margin: 0 0 12px; color: var(--muted, #b9c9bf); }
+.vw-head { display: flex; gap: 12px; align-items: center; }
+.vw-num { width: 32px; height: 32px; border-radius: 50%; background: #e8b04b; color: #0e2f25; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+.vw-bar { height: 20px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 8px 0 6px; }
+.vw-bar > span { display: block; position: relative; overflow: hidden; height: 100%; width: 0; border-radius: 999px; background: repeating-linear-gradient(45deg, #c8102e 0 10px, #fff 10px 20px); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.5); transition: width 0.4s; }
+.vw-bar > span::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 45%; background: linear-gradient(rgba(255,255,255,0.55), rgba(255,255,255,0)); border-radius: 999px 999px 0 0; pointer-events: none; }
+.vw-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.9rem; }
+#vote-widget:not(.show-results) .vw-bar, #vote-widget:not(.show-results) [data-count] { display: none; }
+#vote-widget button { font: inherit; padding: 6px 14px; border-radius: 999px; border: 0; background: #e8b04b; color: #0e2f25; cursor: pointer; margin-left: auto; }
+#vote-widget button:disabled { opacity: 0.5; cursor: default; }
