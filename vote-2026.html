@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Худший научный провал 2026: голосование</title>
 <meta name="description" content="Десять смешных и нелепых научных историй 2026 года. Выберите, какая заслуживает первое место.">
+<link rel="stylesheet" href="vote.css">
 <style>
   :root {
     --bg: #0e2f25;
@@ -43,7 +44,7 @@
     background: repeating-linear-gradient(45deg, var(--red) 0 14px, #fff 14px 28px);
     box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.5);
   }
-  .stripe-line::after, .bar > span::after {
+  .stripe-line::after {
     content: "";
     position: absolute;
     left: 0; right: 0; top: 0;
@@ -52,54 +53,7 @@
     border-radius: 999px 999px 0 0;
     pointer-events: none;
   }
-  ol.cands { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-  .cand {
-    background: var(--card);
-    border-radius: 14px;
-    padding: 16px 18px;
-    display: grid;
-    grid-template-columns: 40px 1fr;
-    gap: 4px 14px;
-    min-width: 0;
-  }
-  .num {
-    grid-row: span 3;
-    width: 40px; height: 40px;
-    border-radius: 50%;
-    background: var(--gold);
-    color: var(--bg);
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-  }
-  .cand h2 { font-size: 1.05rem; margin: 0; line-height: 1.3; }
-  .cand p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-  .cand small { color: var(--muted); }
-  .bar {
-    height: 20px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.08);
-    overflow: hidden;
-    margin-top: 6px;
-  }
-  .bar > span {
-    display: block;
-    position: relative;
-    overflow: hidden;
-    height: 100%;
-    min-width: 0;
-    border-radius: 999px;
-    background: repeating-linear-gradient(45deg, var(--red) 0 10px, #fff 10px 20px);
-    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.5);
-  }
-  .vote {
-    margin-top: 40px;
-    background: var(--card);
-    border-radius: 14px;
-    padding: 20px;
-  }
-  .vote h2 { margin: 0 0 8px; color: var(--gold); font-size: 1.3rem; }
-  .vote iframe { width: 100%; border: 0; min-height: 720px; }
+  .vw-desc { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
   .note { color: var(--muted); font-size: 0.9rem; margin-top: 24px; }
   .src a { color: var(--gold); }
 </style>
@@ -113,76 +67,75 @@
   <p class="lead">Десять смешных и нелепых историй из науки. Четыре — награды за курьёзные исследования, шесть — гипотезы и публикации, которые не подтвердились или отозваны. Выберите ту, что заслуживает первое место.</p>
   <div class="stripe-line" aria-hidden="true"></div>
 
-  <ol class="cands">
-    <li class="cand">
-      <div class="num">1</div>
-      <h2>Молоко тараканов</h2>
-      <p>Ig Nobel 2026 по химии: состав молока тихоокеанского таракана. Вручено 3 сентября в Цюрихе.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">2</div>
-      <h2>Писсуар без брызг</h2>
-      <p>Ig Nobel 2026 по физике: теория и прототип писсуара, который не брызгает.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">3</div>
-      <h2>Закопанное бельё</h2>
-      <p>Ig Nobel 2026 по почвоведению: тысяча пар трусов закопана в почву более чем в 25 странах, чтобы изучить разложение.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">4</div>
-      <h2>Определение поцелуя</h2>
-      <p>Ig Nobel 2026 по биомеханике: точное определение поцелуя в журнале Evolution and Human Behavior, январь 2026.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">5</div>
-      <h2>Иммунитет, который не передаётся</h2>
-      <p>Громкое исследование о наследовании иммунитета у мышей не воспроизвелось в независимой лаборатории. Nature Immunology, январь 2026.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">6</div>
-      <h2>Тестостерон и самоуверенность</h2>
-      <p>Одна доза тестостерона не заставила мужчин отказаться от обдуманных решений в пользу интуиции. Psychological Science, июль 2026.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">7</div>
-      <h2>Синдром Железного дровосека</h2>
-      <p>Журнал отозвал статью, переписанную с первоапрельской шутки. Автор признал, что отчёт был выдуманным. Август 2026.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">8</div>
-      <h2>ChatGPT и обучение</h2>
-      <p>Статью о том, что ChatGPT улучшает обучение, отозвали. Май 2026.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">9</div>
-      <h2>Половина социальных наук</h2>
-      <p>Только около половины результатов социальных наук подтвердилось при повторной проверке. Октябрь 2026.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-    <li class="cand">
-      <div class="num">10</div>
-      <h2>Палец и отношение к женщинам</h2>
-      <p>Соотношение второго и четвёртого пальцев не предсказывает, как мужчины относятся к женщинам. Сентябрь 2026.</p>
-      <div class="bar"><span style="width:0%"></span></div>
-    </li>
-  </ol>
-
-  <section class="vote" id="golosovanie">
+  <section id="vote-widget" data-lang="ru">
     <h2>Голосование</h2>
-    <p>Выберите одну позицию и отправьте форму. Голос засчитывается один раз для каждой отправки формы.</p>
-    <!-- Сюда вставить iframe из Google Forms: «Отправить» → «<>» → скопировать код. Без скриптов на стороне сайта. -->
+    <p data-status aria-live="polite"></p>
+    <ol>
+      <li data-option="1">
+        <div class="vw-head"><span class="vw-num">1</span><strong>Молоко тараканов</strong></div>
+        <p class="vw-desc">Ig Nobel 2026 по химии: состав молока тихоокеанского таракана. Вручено 3 сентября в Цюрихе.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="2">
+        <div class="vw-head"><span class="vw-num">2</span><strong>Писсуар без брызг</strong></div>
+        <p class="vw-desc">Ig Nobel 2026 по физике: теория и прототип писсуара, который не брызгает.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="3">
+        <div class="vw-head"><span class="vw-num">3</span><strong>Закопанное бельё</strong></div>
+        <p class="vw-desc">Ig Nobel 2026 по почвоведению: тысяча пар трусов закопана в почву более чем в 25 странах, чтобы изучить разложение.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="4">
+        <div class="vw-head"><span class="vw-num">4</span><strong>Определение поцелуя</strong></div>
+        <p class="vw-desc">Ig Nobel 2026 по биомеханике: точное определение поцелуя в журнале Evolution and Human Behavior, январь 2026.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="5">
+        <div class="vw-head"><span class="vw-num">5</span><strong>Иммунитет, который не передаётся</strong></div>
+        <p class="vw-desc">Громкое исследование о наследовании иммунитета у мышей не воспроизвелось в независимой лаборатории. Nature Immunology, январь 2026.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="6">
+        <div class="vw-head"><span class="vw-num">6</span><strong>Тестостерон и самоуверенность</strong></div>
+        <p class="vw-desc">Одна доза тестостерона не заставила мужчин отказаться от обдуманных решений в пользу интуиции. Psychological Science, июль 2026.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="7">
+        <div class="vw-head"><span class="vw-num">7</span><strong>Синдром Железного дровосека</strong></div>
+        <p class="vw-desc">Журнал отозвал статью, переписанную с первоапрельской шутки. Автор признал, что отчёт был выдуманным. Август 2026.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="8">
+        <div class="vw-head"><span class="vw-num">8</span><strong>ChatGPT и обучение</strong></div>
+        <p class="vw-desc">Статью о том, что ChatGPT улучшает обучение, отозвали. Май 2026.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="9">
+        <div class="vw-head"><span class="vw-num">9</span><strong>Половина социальных наук</strong></div>
+        <p class="vw-desc">Только около половины результатов социальных наук подтвердилось при повторной проверке. Октябрь 2026.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+      <li data-option="10">
+        <div class="vw-head"><span class="vw-num">10</span><strong>Палец и отношение к женщинам</strong></div>
+        <p class="vw-desc">Соотношение второго и четвёртого пальцев не предсказывает, как мужчины относятся к женщинам. Сентябрь 2026.</p>
+        <div class="vw-bar"><span></span></div>
+        <div class="vw-row"><span data-count>0 (0%)</span><button type="button">Голосовать</button></div>
+      </li>
+    </ol>
   </section>
+  <script src="vote.js" defer></script>
 
-  <p class="note">Полоски обновляются вручную по итогам голосования. Голосование закрывается 10 января 2027 года.</p>
+  <p class="note">Результаты обновляются сразу после голоса. Голосование закрывается 15 января 2027 года.</p>
 
   <p class="src note">Источники: <a href="https://scientificamerican.com/article/2026-ig-nobels-honor-cockroach-milk-interspecies-kissing-taunting-venomous-snakes-and-more">Scientific American</a>, <a href="https://pbs.org/newshour/science/scientists-studying-cockroach-milk-nose-blowing-win-2026-ig-nobel-prizes-for-quirky-science">PBS NewsHour</a>, <a href="https://www.npr.org/transcripts/nx-s1-5950370">NPR</a>, <a href="https://www.the-scientist.com/doubts-raised-over-whether-mice-can-truly-inherit-immunity-69647">The Scientist (мыши)</a>, <a href="https://www.psypost.org/contrary-to-popular-belief-a-testosterone-boost-doesnt-make-men-overconfident/">PsyPost (тестостерон)</a>, <a href="https://www.the-scientist.com/tin-man-syndrome-paper-retracted-author-admits-to-fake-report-73358">The Scientist (Железный дровосек)</a>, <a href="https://retractionwatch.com/2026/05/02/weekend-reads-retraction-cancer-researcher-paper-mill-ads-ieee-proceedings-study-chatgpt-learning/">Retraction Watch (ChatGPT)</a>, <a href="https://www.psypost.org/only-about-half-of-social-science-findings-held-up-when-retested-major-replication-project-finds/">PsyPost (воспроизводимость)</a>, <a href="https://www.archyde.com/can-finger-length-really-predict-how-men-treat-women/">Archyde (2D:4D; источник проверить по оригиналу)</a>.</p>
 
