@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vote.css">
+<link rel="stylesheet" href="subscribe.css">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -478,6 +479,17 @@ header .links a{color:#dbe8e2}
  </div>
 </section>
 
+<section class="subscribe" id="subscribe" lang="en">
+<div class="sub-inner">
+<p class="sub-kicker">Newsletter</p><h2 class="sub-title">Get new posts and results by email</h2><p class="sub-text">A short letter when there is something new: research notes, posts and the results of the Worst science failure vote. Unsubscribe any time.</p>
+<form class="sub-form" action="https://buttondown.com/api/emails/embed-subscribe/druzhka" method="post" target="popupwindow" onsubmit="window.open('https://buttondown.com/druzhka', 'popupwindow')">
+<label for="sub-email-en">Email</label>
+<input type="email" name="email" id="sub-email-en" required placeholder="you@example.com">
+<label class="sub-consent"><input type="checkbox" required> <span>I agree to receive emails from this site. I can unsubscribe at any time from the link in any email. See the <a href="privacy.html">privacy notice</a>.</span></label>
+<button type="submit">Subscribe</button>
+</form>
+</div>
+</section>
 </main>
 
 <footer class="wrap">

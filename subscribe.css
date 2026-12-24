@@ -1,0 +1,14 @@
+.subscribe { width: min(1160px, 90%); margin: 64px auto 40px; box-sizing: border-box; }
+.subscribe .sub-inner { padding: 30px 32px; border: 1px dashed var(--rust, #c4621c); background: var(--paper, #dbe8e2); }
+.subscribe .sub-kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 10px; color: var(--green, #0f5566); }
+.subscribe .sub-title { font-size: 30px; font-weight: 400; line-height: 1.15; margin: 0 0 12px; }
+.subscribe .sub-text { font-size: 16px; line-height: 1.5; margin: 0 0 18px; max-width: 62ch; }
+.subscribe .sub-form { display: grid; gap: 12px; max-width: 520px; }
+.subscribe .sub-form label { font-size: 13px; letter-spacing: .04em; }
+.subscribe .sub-form input[type="email"] { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--green, #0f5566); background: transparent; color: inherit; width: 100%; box-sizing: border-box; }
+.subscribe .sub-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; letter-spacing: 0; }
+.subscribe .sub-consent input { margin-top: 3px; }
+.subscribe .sub-consent a { color: var(--green, #0f5566); }
+.subscribe button[type="submit"] { justify-self: start; font: inherit; padding: 10px 22px; border: 1px solid var(--ink, #15201d); background: #e6b13a; color: #15201d; cursor: pointer; }
+.subscribe button[type="submit"]:hover { filter: brightness(1.05); }
+@media (max-width: 600px) { .subscribe .sub-inner { padding: 22px 18px; } .subscribe .sub-title { font-size: 24px; } }
