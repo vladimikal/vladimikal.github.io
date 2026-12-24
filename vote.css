@@ -13,3 +13,22 @@
 #vote-widget:not(.show-results) .vw-bar, #vote-widget:not(.show-results) [data-count] { display: none; }
 #vote-widget button { font: inherit; padding: 6px 14px; border-radius: 999px; border: 0; background: #e8b04b; color: #0e2f25; cursor: pointer; margin-left: auto; }
 #vote-widget button:disabled { opacity: 0.5; cursor: default; }
+
+#vote-widget.vote-side .vs-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 6px; }
+#vote-widget.vote-side h3 { font-size: 17px; font-weight: 400; margin: 0; line-height: 1.2; }
+#vote-widget.vote-side .vs-toggle { background: none; color: inherit; border: 1px solid currentColor; padding: 2px 8px; font-size: 11px; margin: 0; flex-shrink: 0; }
+#vote-widget.vote-side [data-status] { font-size: 12px; min-height: 1em; margin: 0 0 6px; }
+#vote-widget.vote-side ol { gap: 6px; }
+#vote-widget.vote-side li { padding: 7px 9px; }
+#vote-widget.vote-side .vw-head { gap: 8px; }
+#vote-widget.vote-side .vw-head strong { font-size: 13px; font-weight: 500; }
+#vote-widget.vote-side .vw-num { width: 22px; height: 22px; font-size: 11px; }
+#vote-widget.vote-side .vw-bar { height: 12px; margin: 5px 0 4px; }
+#vote-widget.vote-side .vw-row { font-size: 11px; }
+#vote-widget.vote-side button:not(.vs-toggle) { padding: 3px 9px; font-size: 11px; }
+#vote-widget.vote-side.collapsed .vs-body, #vote-widget.vote-side.collapsed [data-status] { display: none; }
+#vote-widget.vote-side { width: min(1160px, 90%); margin: 24px auto 0; box-sizing: border-box; padding: 14px 16px; }
+@media (min-width: 1720px) {
+  #vote-widget.vote-side { position: fixed; right: 14px; top: 110px; width: 250px; margin: 0; padding: 12px; background: var(--paper, #dbe8e2); border: 1px solid var(--ink, #15201d); z-index: 40; }
+  #vote-widget.vote-side.collapsed { width: auto; }
+}
