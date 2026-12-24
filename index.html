@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vote.css">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#dbe8e2;
@@ -269,6 +270,14 @@ header .links a{color:#dbe8e2}
 
 <main>
 
+<div class="vote-row">
+<div class="vote-note">
+ <p class="vn-kicker">Season's greetings from the lab</p>
+ <h2 class="vn-title">Naughty <em>or</em> nice?</h2>
+ <p class="vn-text">Santa's sleigh is stuffed with bad science from 2026. Pick the failure that deserves the golden bauble, then see how everyone else voted.</p>
+ <p class="vn-text vn-small">Happy New Year 2027! Voting closes on 15 January.</p>
+ <div class="vn-garland" aria-hidden="true"></div>
+</div>
 <aside id="vote-widget" class="vote-side" data-lang="en" style="--card:var(--paper2)">
  <div class="vs-top"><h3>Worst science failure of 2026</h3><button type="button" class="vs-toggle" aria-expanded="true">Hide</button></div>
  <p data-status aria-live="polite"></p>
@@ -289,6 +298,7 @@ header .links a{color:#dbe8e2}
  </div>
  <div class="vs-info" hidden role="tooltip"><strong></strong><p></p></div>
 </aside>
+</div>
 
 
 <section class="wrap hero">

@@ -32,8 +32,18 @@
 #vote-widget.vote-side button:not(.vs-toggle) { padding: 3px 9px; font-size: 11px; }
 #vote-widget.vote-side.collapsed .vs-body, #vote-widget.vote-side.collapsed [data-status] { display: none; }
 #vote-widget.vote-side .vs-info { display: none; }
+.vote-row { display: block; }
+.vote-note { display: none; }
 @media (min-width: 900px) {
-  #vote-widget.vote-side { margin: 56px 0 0 50%; width: min(580px, 45%); }
+  .vote-row { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; width: min(1160px, 90%); margin: 56px auto 0; }
+  #vote-widget.vote-side { margin: 0; width: auto; }
+  .vote-note { display: block; padding: 34px 32px 28px; border: 1px dashed var(--rust, #c4621c); background: var(--paper, #dbe8e2); }
+  .vote-note .vn-kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 12px; color: var(--green, #0f5566); }
+  .vote-note .vn-title { font-family: "Mountains of Christmas", "Brush Script MT", cursive; font-weight: 700; font-size: 66px; line-height: 1.02; margin: 0 0 18px; color: var(--rust, #c4621c); }
+  .vote-note .vn-title em { color: var(--green, #0f5566); font-style: normal; }
+  .vote-note .vn-text { font-size: 18px; line-height: 1.5; margin: 0 0 14px; }
+  .vote-note .vn-small { color: var(--green, #0f5566); }
+  .vote-note .vn-garland { height: 14px; margin-top: 22px; background: radial-gradient(circle, #e6b13a 3px, transparent 4px) 0 0 / 28px 14px repeat-x; }
 }
 @media (min-width: 1100px) {
   #vote-widget.vote-side ol { display: grid; grid-template-columns: 1fr 1fr; }
